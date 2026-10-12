@@ -1040,10 +1040,21 @@ tbody tr:hover { background: var(--primary-soft); }
 
 /* Login */
 .login-page {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   background-color: var(--bg);
+}
+
+/* Both themes share the same artwork and crop; only its colors change. */
+.login-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image: url('/login-background.png');
   background-size: cover;
   background-position: left center;
@@ -1070,10 +1081,10 @@ tbody tr:hover { background: var(--primary-soft); }
 
 [data-theme='dark'] .login-page {
   background-color: #0a1428;
-  background-image: url('/login-background-dark.png');
-  background-size: cover;
-  background-position: left center;
-  background-repeat: no-repeat;
+}
+
+[data-theme='dark'] .login-page::before {
+  filter: brightness(0.45) saturate(1.15);
 }
 
 .login-blob {
