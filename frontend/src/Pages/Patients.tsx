@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Stethoscope, ArrowLeft, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Avatar from '../components/Avatar';
 import Modal from '../components/Modal';
 import { api } from '../services/api';
 import type { Patient } from '../Types';
@@ -95,7 +96,7 @@ export default function Patients() {
                 <tr key={patient.id}>
                   <td>
                     <div className="patient-cell">
-                      <img src={patient.avatar} alt={patient.name} />
+                      <Avatar name={patient.name} src={patient.avatar} />
                       <span>{patient.name}</span>
                     </div>
                   </td>

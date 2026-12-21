@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { User, Lock, LogOut, Camera, Mail, Shield, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import Avatar from '../components/Avatar';
 import Modal from '../components/Modal';
 
 type PasswordResetStep = 'request' | 'success';
@@ -124,13 +125,11 @@ export default function Settings() {
             <div className="profile-card">
               <div className="profile-avatar-section">
                 <div className="profile-avatar-large">
-                  <img
-                    src={avatarPreview || user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=0D8ABC&color=fff`}
-                    alt={user?.name}
-                  />
+                  <Avatar name={user?.name} src={avatarPreview || user?.avatar} />
                   <button 
                     type="button" 
                     className="avatar-edit-btn"
+                    aria-label="Change profile photo"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     <Camera size={16} />

@@ -47,6 +47,10 @@ Public registration permits clinic, hospital, and laboratory accounts. Administr
 
 Password changes use Firebase’s native, time-limited reset email. No custom password hashes, JWT secrets, SMTP credentials, verification-code collection, or Storage bucket is required.
 
+## Search and analytics
+
+The public landing page lives at `/` for signed-out visitors; signed-in users get the dashboard there. See [GOOGLE_SETUP.md](GOOGLE_SETUP.md) for Search Console, Analytics and what is measured.
+
 ## Main workflows
 
 1. A clinic registers a patient, records a visit, and creates a referral.

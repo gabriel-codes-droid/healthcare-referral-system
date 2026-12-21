@@ -1,3 +1,4 @@
+import Avatar from './Avatar';
 import type { Referral } from '../Types';
 
 type Props = {
@@ -20,7 +21,7 @@ export default function ReferralTable({ referrals, onViewAll }: Props) {
       <div className="panel-header">
         <h2>Recent Referrals</h2>
         {onViewAll && (
-          <button type="button" onClick={onViewAll} className="view-all-btn">
+          <button type="button" onClick={onViewAll} className="view-all-link">
             View all
           </button>
         )}
@@ -49,10 +50,7 @@ export default function ReferralTable({ referrals, onViewAll }: Props) {
                 <tr key={referral.id}>
                   <td>
                     <div className="patient-cell">
-                      <img
-                        src={referral.patientAvatar || `https://i.pravatar.cc/80?u=${referral.patientName}`}
-                        alt={referral.patientName}
-                      />
+                      <Avatar name={referral.patientName} src={referral.patientAvatar} />
                       <span>{referral.patientName}</span>
                     </div>
                   </td>

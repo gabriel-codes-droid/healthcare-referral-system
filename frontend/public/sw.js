@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sympra-v1';
+const CACHE_VERSION = 'sympra-v2';
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 

@@ -13,17 +13,20 @@ const ThemeContext = createContext<ThemeContextType | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const switching = useRef(false);
   const [theme, setTheme] = useState<Theme>(() => {
-    return (localStorage.getItem('sympra_theme') as Theme) || 'dark';
+    if (typeof window === 'undefined') return 'light';
+    const saved = localStorage.getItem('sympra_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('sympra_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
     if (switching.current) return;
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('sympra_theme', nextTheme);
     const applyTheme = () => {
       document.documentElement.setAttribute('data-theme', nextTheme);
       flushSync(() => setTheme(nextTheme));

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Star, ArrowLeft, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Avatar from '../components/Avatar';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
@@ -85,7 +86,7 @@ export default function Doctors() {
         ) : (
           doctors.map((doctor) => (
             <article key={doctor.id} className="doctor-card">
-              <img src={doctor.avatar} alt={doctor.name} />
+              <Avatar name={doctor.name} src={doctor.avatar} />
               <div>
                 <strong>{doctor.name}</strong>
                 <p>{doctor.specialty}</p>

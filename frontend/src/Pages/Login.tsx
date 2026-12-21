@@ -1,8 +1,9 @@
-import { Activity, ClipboardPlus, Eye, EyeOff, HeartPulse, Loader2, Lock, Mail, Moon, Plus, Sun } from 'lucide-react';
+import { Activity, ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { track } from '../services/analytics';
 import { resetPassword } from '../firebase/auth';
 
 export default function Login() {
@@ -22,6 +23,7 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    track('login_submit');
     setError('');
     setLoading(true);
     try {
@@ -49,22 +51,13 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-illustration-panel" aria-hidden="true">
-        <div className="login-blob login-blob-a" />
-        <div className="login-blob login-blob-b" />
-        <div className="login-dot-grid" />
-        <span className="login-decor-icon icon-heart"><HeartPulse size={26} /></span>
-        <span className="login-decor-icon icon-plus-1"><Plus size={22} /></span>
-        <span className="login-decor-icon icon-plus-2"><Plus size={26} /></span>
-        <span className="login-decor-icon icon-plus-3"><Plus size={18} /></span>
-        {/* Reserved for a real illustration file, e.g. src/assets/login-illustration.png:
-            <div className="login-character-slot"><img src={illustration} alt="" /></div> */}
-        <div className="login-character-slot" />
-        <div className="login-corner-clipboard"><ClipboardPlus size={20} /></div>
-      </div>
+      <div className="login-illustration-panel" aria-hidden="true" />
 
       <div className="login-form-panel">
         <div className="login-card">
+          <Link to="/" className="back-link">
+            <ArrowLeft size={16} /> Home
+          </Link>
           <div className="login-brand">
             <span className="brand-mark">
               <Activity size={22} />
@@ -87,7 +80,7 @@ export default function Login() {
           {mode === 'signin' ? (
             <>
               <div className="login-welcome login-reveal login-reveal-header">
-                <h2>Welcome back!</h2>
+                <h2>Welcome back</h2>
                 <p>Please sign in to continue</p>
               </div>
 
@@ -115,7 +108,6 @@ export default function Login() {
                       className="password-toggle"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      tabIndex={-1}
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -123,7 +115,7 @@ export default function Login() {
                 </label>
                 <div className="login-forgot-row">
                   <button type="button" className="forgot-link" onClick={() => setMode('reset')}>
-                    Forgot Password?
+                    Forgot password?
                   </button>
                 </div>
                 {error && <p className="form-error">{error}</p>}
@@ -134,7 +126,7 @@ export default function Login() {
 
               <div className="auth-switch login-reveal login-reveal-footer">
                 <p>Don't have an account?</p>
-                <Link to="/register">Sign up</Link>
+                <Link to="/register">Create account</Link>
               </div>
             </>
           ) : (

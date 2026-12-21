@@ -1,0 +1,196 @@
+/* Public landing page. Tokens come from style.css. */
+.landing { background: var(--bg-card); color: var(--text); }
+.has-session .landing[data-prerendered] { display: none; }
+
+.landing-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.landing h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+}
+
+.landing .btn-primary,
+.landing .btn-secondary {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.landing .btn-secondary { background: transparent; border-color: var(--control-border); }
+.landing .btn-secondary:hover { background: var(--bg-input); }
+
+/* Navigation */
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+}
+.landing-nav .landing-wrap { display: flex; align-items: center; gap: 0.75rem; height: 68px; }
+.landing-nav .brand { padding: 0; }
+.landing-nav nav { display: flex; gap: 1.75rem; margin: 0 auto 0 2.5rem; font-weight: 500; }
+.landing-nav nav a:hover { color: var(--primary); }
+.landing-nav .icon-button { min-width: 44px; min-height: 44px; justify-content: center; border-color: transparent; }
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 3.5rem;
+  padding-block: 3rem 4.5rem;
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.hero-copy > p { max-width: 33rem; margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.55; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.hero-art {
+  width: 100%;
+  height: min(560px, 68dvh);
+  object-fit: cover;
+  object-position: 2% 100%;
+  border-radius: var(--radius);
+}
+
+/* Product */
+.product { padding-block: 2rem 6rem; }
+.product > p { margin-top: 0.8rem; max-width: 75ch; font-size: 1.1rem; }
+.product-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+[data-theme='dark'] .only-light,
+[data-theme='light'] .only-dark { display: none; }
+
+/* How it works */
+.flow { background: var(--bg); padding-block: 5.5rem; }
+.flow ol {
+  list-style: none;
+  margin: 3rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 2.75rem;
+}
+.flow li { border-top: 2px solid var(--border); }
+.flow .status { transform: translateY(-50%); background-color: var(--bg); font-size: 0.85rem; padding: 0.3rem 0.8rem; border: 2px solid currentColor; }
+.flow h3 { margin-top: 0.9rem; font-size: 1.3rem; letter-spacing: -0.015em; }
+.flow p { margin-top: 0.55rem; max-width: 36ch; }
+
+/* Roles */
+.roles { display: grid; grid-template-columns: 1fr 1.35fr; gap: 4rem; padding-block: 6.5rem; }
+.roles h2 { position: sticky; top: 7rem; align-self: start; }
+.roles dl { margin: 0; display: grid; gap: 2.75rem; }
+.roles dt {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--text-h);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.roles dt svg { color: var(--primary); }
+.roles dd { margin: 0.5rem 0 0 calc(22px + 0.7rem); font-size: 1.08rem; max-width: 48ch; }
+
+/* Questions */
+.questions { max-width: 820px; padding-block: 0 6rem; }
+.questions h2 { margin-bottom: 1.75rem; }
+.questions details { border-top: 1px solid var(--border); }
+.questions summary {
+  padding: 1.15rem 0;
+  cursor: pointer;
+  color: var(--text-h);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.questions summary::marker { color: var(--primary); }
+.questions details p { padding: 0 0 1.4rem; max-width: 65ch; }
+
+/* Closing + footer */
+.closing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: 0 5rem;
+}
+.landing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.5rem 2.5rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+.landing-footer button { background: none; border: 0; padding: 0.35rem 0; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Consent */
+.consent {
+  position: fixed;
+  z-index: 60;
+  left: 1rem;
+  bottom: 1rem;
+  width: min(420px, calc(100vw - 2rem));
+  padding: 1.1rem 1.2rem;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.92rem;
+}
+.consent div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem; }
+.consent button { justify-content: center; min-height: 40px; }
+
+/* One entrance, tied to reading order. Browsers without scroll timelines just show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .product-shot, .flow li, .roles dl > div {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes rise { from { opacity: 0.2; transform: translateY(28px); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media (max-width: 900px) {
+  .landing-nav nav { display: none; }
+  .landing-nav .icon-button { margin-left: auto; }
+  .hero { grid-template-columns: 1fr; gap: 2.25rem; padding-block: 2.25rem 3.5rem; }
+  .hero-art { height: 340px; }
+  .product { padding-block: 1rem 4rem; }
+  .flow { padding-block: 4rem; }
+  .flow ol { grid-template-columns: 1fr; gap: 2.5rem; }
+  .roles { grid-template-columns: 1fr; gap: 2.25rem; padding-block: 4.5rem; }
+  .roles h2 { position: static; }
+  .questions { padding-block: 0 4rem; }
+}
+@media (max-width: 600px) {
+  .landing-wrap { padding-inline: 1.15rem; }
+  .hero-copy > p { font-size: 1.08rem; }
+  .closing { flex-direction: column; align-items: flex-start; }
+  .closing .btn-primary { width: 100%; }
+}

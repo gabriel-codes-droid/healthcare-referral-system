@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Plus, X, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Avatar from '../components/Avatar';
 import Modal from '../components/Modal';
 import MessageThread from '../components/MessageThread';
 import { useAuth } from '../context/AuthContext';
@@ -154,10 +155,7 @@ export default function Referrals() {
                 <tr key={referral.id}>
                   <td>
                     <div className="patient-cell">
-                      <img
-                        src={referral.patientAvatar || `https://i.pravatar.cc/80?u=${referral.patientName}`}
-                        alt={referral.patientName}
-                      />
+                      <Avatar name={referral.patientName} src={referral.patientAvatar} />
                       <span>{referral.patientName}</span>
                     </div>
                   </td>

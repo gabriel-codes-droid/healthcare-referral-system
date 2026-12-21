@@ -157,34 +157,22 @@ export default function Dashboard() {
         <StatCard
           title="Total Patients"
           value={String(stats?.totalPatients ?? 0)}
-          change="+12%"
-          tone="blue"
           icon={Users}
-          points={[12, 18, 14, 22, 19, 26, 24]}
         />
         <StatCard
           title="Total Referrals"
           value={String(stats?.totalReferrals ?? 0)}
-          change="+8%"
-          tone="teal"
           icon={ClipboardList}
-          points={[8, 12, 10, 16, 14, 18, 20]}
         />
         <StatCard
           title="Appointments"
           value={String(stats?.totalAppointments ?? 0)}
-          change="+15%"
-          tone="green"
           icon={CalendarDays}
-          points={[6, 9, 8, 12, 11, 15, 14]}
         />
         <StatCard
           title="Labs Completed"
           value={String(stats?.labsCompleted ?? 0)}
-          change="+10%"
-          tone="amber"
           icon={FlaskConical}
-          points={[4, 6, 5, 8, 7, 10, 9]}
         />
       </section>
 

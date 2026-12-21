@@ -2,6 +2,7 @@ import { Bell, CalendarDays, ChevronDown, LogOut, Search, Sun, Moon, X, Menu } f
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import Avatar from './Avatar';
 
 type Props = {
   onMenuToggle?: () => void;
@@ -78,10 +79,7 @@ export default function Topbar({ onMenuToggle }: Props) {
         </button>
         */}
         <div className="profile">
-          <img 
-            src={user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=0D8ABC&color=fff`} 
-            alt={user?.name || "User profile"} 
-          />
+          <Avatar name={user?.name || 'Guest User'} src={user?.avatar} />
           <div>
             <strong>{user?.name || 'Guest User'}</strong>
             <p>{user?.role === 'admin' ? 'Super Admin' : (user?.organization || 'General')}</p>

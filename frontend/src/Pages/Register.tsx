@@ -1,8 +1,9 @@
-import { Activity, ArrowLeft, ClipboardPlus, Eye, EyeOff, HeartPulse, Loader2, Plus } from 'lucide-react';
+import { Activity, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { track } from '../services/analytics';
 
 export default function Register() {
   const { signup } = useAuth();
@@ -19,6 +20,7 @@ export default function Register() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    track('register_submit');
     setError('');
     setLoading(true);
     try {
@@ -33,22 +35,12 @@ export default function Register() {
 
   return (
     <div className="login-page">
-      <div className="login-illustration-panel" aria-hidden="true">
-        <div className="login-blob login-blob-a" />
-        <div className="login-blob login-blob-b" />
-        <div className="login-dot-grid" />
-        <span className="login-decor-icon icon-heart"><HeartPulse size={26} /></span>
-        <span className="login-decor-icon icon-plus-1"><Plus size={22} /></span>
-        <span className="login-decor-icon icon-plus-2"><Plus size={26} /></span>
-        <span className="login-decor-icon icon-plus-3"><Plus size={18} /></span>
-        <div className="login-character-slot" />
-        <div className="login-corner-clipboard"><ClipboardPlus size={20} /></div>
-      </div>
+      <div className="login-illustration-panel" aria-hidden="true" />
 
       <div className="login-form-panel">
         <div className="login-card">
           <Link to="/login" className="back-link">
-            <ArrowLeft size={16} /> Back to Login
+            <ArrowLeft size={16} /> Sign in instead
           </Link>
 
           <div className="login-brand">
@@ -57,14 +49,13 @@ export default function Register() {
             </span>
             <div>
               <h1>Join Sympra</h1>
-              <p>Create your healthcare account</p>
+              <p>Create an account for your organization</p>
             </div>
           </div>
 
-          <div className="healthcare-header">
-            <h2>Sign Up</h2>
-            <p>Register your healthcare organization. Administrator access is granted separately.</p>
-          </div>
+          <p className="form-hint register-note">
+            Administrator access is granted separately.
+          </p>
 
           <form onSubmit={handleSubmit} className="login-form">
             <label>
@@ -103,7 +94,6 @@ export default function Register() {
                   className="password-toggle"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  tabIndex={-1}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>

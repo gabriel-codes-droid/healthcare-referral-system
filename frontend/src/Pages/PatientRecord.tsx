@@ -239,10 +239,24 @@ export default function PatientRecord() {
       {tab === 'overview' && (
         <section className="panel" style={{ padding: '1.25rem' }}>
           <h2 style={{ marginTop: 0 }}>Patient Information</h2>
-          <p><strong>Date of Birth:</strong> {patient.dateOfBirth ? new Date(patient.dateOfBirth).toLocaleDateString() : '—'}</p>
-          <p><strong>Gender:</strong> {patient.gender || '—'}</p>
-          <p><strong>Address:</strong> {patient.address || '—'}</p>
-          <p><strong>Registered:</strong> {new Date(patient.registeredAt).toLocaleDateString()}</p>
+          <dl className="info-list">
+            <div>
+              <dt>Date of Birth</dt>
+              <dd>{patient.dateOfBirth ? new Date(patient.dateOfBirth).toLocaleDateString() : 'Not recorded'}</dd>
+            </div>
+            <div>
+              <dt>Gender</dt>
+              <dd>{patient.gender || 'Not recorded'}</dd>
+            </div>
+            <div>
+              <dt>Address</dt>
+              <dd>{patient.address || 'Not recorded'}</dd>
+            </div>
+            <div>
+              <dt>Registered</dt>
+              <dd>{new Date(patient.registeredAt).toLocaleDateString()}</dd>
+            </div>
+          </dl>
 
           <h2>Allergies</h2>
           <div className="chip-list">

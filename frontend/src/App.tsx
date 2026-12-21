@@ -1,8 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/Layout';
+import PublicPageServices from './components/PublicPageServices';
+import { track } from './services/analytics';
+import Landing from './Pages/Landing';
 import Login from './Pages/Login';
 import Register from './Pages/Register';
 import Dashboard from './Pages/Dashboard';
@@ -18,7 +21,13 @@ import Settings from './Pages/Settings';
 import Reports from './Pages/Reports';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, hadSession } = useAuth();
+  const { pathname } = useLocation();
+
+  // "/" is the public landing page when signed out and the dashboard when signed in.
+  if (pathname === '/' && !user && !(loading && hadSession)) {
+    return <Landing track={track} />;
+  }
 
   if (loading) {
     return (
@@ -94,6 +103,7 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <AppRoutes />
+            <PublicPageServices />
           </BrowserRouter>
         </AuthProvider>
       </ThemeProvider>

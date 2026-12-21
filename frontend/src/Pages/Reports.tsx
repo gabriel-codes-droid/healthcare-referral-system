@@ -40,10 +40,10 @@ export default function Reports() {
       {error && <p className="form-error" style={{ marginBottom: '1rem' }}>{error}</p>}
 
       <section className="stats-grid" style={{ marginBottom: '1.5rem' }}>
-        <StatCard title="Total Patients" value={String(stats?.totalPatients ?? 0)} change="" tone="blue" icon={Users} points={[]} />
-        <StatCard title="Total Referrals" value={String(stats?.totalReferrals ?? 0)} change="" tone="teal" icon={ClipboardList} points={[]} />
-        <StatCard title="Appointments" value={String(stats?.totalAppointments ?? 0)} change="" tone="green" icon={CalendarDays} points={[]} />
-        <StatCard title="Labs Completed" value={String(stats?.labsCompleted ?? 0)} change="" tone="amber" icon={FlaskConical} points={[]} />
+        <StatCard title="Total Patients" value={String(stats?.totalPatients ?? 0)} icon={Users} />
+        <StatCard title="Total Referrals" value={String(stats?.totalReferrals ?? 0)} icon={ClipboardList} />
+        <StatCard title="Appointments" value={String(stats?.totalAppointments ?? 0)} icon={CalendarDays} />
+        <StatCard title="Labs Completed" value={String(stats?.labsCompleted ?? 0)} icon={FlaskConical} />
       </section>
 
       <ReferralStatusChart status={stats?.referralStatus ?? {}} />

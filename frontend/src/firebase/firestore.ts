@@ -150,7 +150,7 @@ export async function createPatient(data: Partial<Patient>): Promise<Patient> {
     dateOfBirth: data.dateOfBirth || '',
     gender: data.gender || '',
     address: data.address || '',
-    avatar: data.avatar || `https://i.pravatar.cc/80?u=${encodeURIComponent(data.email)}`,
+    avatar: data.avatar || '',
     allergies: data.allergies || [],
     registeredAt: new Date().toISOString(),
     createdBy: user.id,
@@ -582,7 +582,7 @@ export async function createDoctor(data: Record<string, unknown>): Promise<Docto
     name,
     specialty,
     hospitalId: data.hospitalId || null,
-    avatar: data.avatar || `https://i.pravatar.cc/80?u=${encodeURIComponent(name)}`,
+    avatar: data.avatar || '',
     rating: Number(data.rating || 0)
   }) as Promise<Doctor>;
 }

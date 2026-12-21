@@ -2,11 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#3b82f6" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sympra Healthcare</title>
+    <!-- scripts/build.mjs swaps this block for each generated page -->
+    <!--seo-->
+    <title>Sympra | Patient referral software for clinics and hospitals</title>
+    <!--/seo-->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14211D" />
+    <script>
+      // Runs before first paint: apply the theme, and hide the landing page for returning staff.
+      (function (root) {
+        var theme, session;
+        try {
+          theme = localStorage.getItem('sympra_theme');
+          session = localStorage.getItem('sympra_had_session');
+        } catch (e) {}
+        root.setAttribute('data-theme', theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        if (session === '1') root.classList.add('has-session');
+      })(document.documentElement);
+    </script>
   </head>
   <body>
     <div id="root"></div>

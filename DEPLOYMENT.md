@@ -29,7 +29,7 @@ npm run build
 firebase deploy --only hosting,firestore:rules
 ```
 
-The command publishes the compiled `dist` directory and `firestore.rules`. The Hosting rewrite sends all application routes to `index.html`, preserving React Router navigation after refresh.
+The command publishes the compiled `dist` directory and `firestore.rules`. The build writes four HTML pages: `index.html` (the public landing page, prerendered), `login.html`, `register.html`, and `app.html`. Hosting rewrites send every other route to `app.html`, which is marked `noindex`, preserving React Router navigation after refresh.
 
 ## Firestore-only attachment policy
 

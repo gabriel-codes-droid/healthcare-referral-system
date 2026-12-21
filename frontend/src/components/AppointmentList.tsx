@@ -10,7 +10,7 @@ export default function AppointmentList({ appointments }: Props) {
     <section className="panel appointment-panel">
       <div className="panel-header">
         <h2>Upcoming Appointments</h2>
-        <Link to="/appointments" className="back-link" style={{marginBottom:0}}>View all</Link>
+        <Link to="/appointments" className="back-link view-all-link">View all</Link>
       </div>
       <div className="appointment-list">
         {appointments.length === 0 ? (
