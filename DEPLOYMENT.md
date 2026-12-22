@@ -39,6 +39,10 @@ The app stores small attachment files as base64 data in the corresponding Firest
 
 Public registration deliberately does not offer the administrator role. Register the first account through the application, copy its Firebase Auth UID, and set the matching Firestore document `users/{uid}.role` to `admin` through an approved administrative process. Keep the organization name accurate because referral and laboratory rules use it for organization scoping.
 
+## Account approval
+
+New registrations are stored with `status: pending` and the rules deny them everything except their own profile. An administrator approves, declines or suspends accounts on the **Accounts** page. Pushing to `main` deploys only the website: after changing `firestore.rules`, run `npm run test:rules` and then `firebase deploy --only firestore:rules`.
+
 ## Verification checklist
 
 After deployment, open the Hosting URL and verify registration, login, password-reset email, patient creation, referral creation, small attachment upload/download, and logout. The browser console should not show Firebase initialization or permission errors.

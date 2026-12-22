@@ -54,7 +54,7 @@ export default function Register() {
           </div>
 
           <p className="form-hint register-note">
-            Administrator access is granted separately.
+            An administrator approves each account before it can open patient records.
           </p>
 
           <form onSubmit={handleSubmit} className="login-form">

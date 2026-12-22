@@ -19,6 +19,11 @@ function normalizeRole(role: unknown): AppUser['role'] {
   return allowedRoles.includes(role as AppUser['role']) ? role as AppUser['role'] : 'clinic';
 }
 
+export function normalizeStatus(status: unknown): AppUser['status'] {
+  if (status === undefined) return 'approved';
+  return status === 'approved' || status === 'rejected' ? status : 'pending';
+}
+
 function fallbackProfile(firebaseUser: FirebaseUser): AppUser {
   return {
     id: firebaseUser.uid,
@@ -26,7 +31,8 @@ function fallbackProfile(firebaseUser: FirebaseUser): AppUser {
     email: firebaseUser.email || '',
     role: 'clinic',
     organization: 'Independent',
-    avatar: firebaseUser.photoURL || ''
+    avatar: firebaseUser.photoURL || '',
+    status: 'pending'
   };
 }
 
@@ -49,7 +55,8 @@ export async function getAppUser(firebaseUser: FirebaseUser): Promise<AppUser> {
     email: String(data.email || firebaseUser.email || ''),
     role: normalizeRole(data.role),
     organization: String(data.organization || 'Independent'),
-    avatar: String(data.avatar || firebaseUser.photoURL || '')
+    avatar: String(data.avatar || firebaseUser.photoURL || ''),
+    status: normalizeStatus(data.status)
   };
 }
 
@@ -79,7 +86,8 @@ export async function signup(
       email: safeEmail,
       role: safeRole,
       organization: safeOrganization,
-      avatar: ''
+      avatar: '',
+      status: 'pending'
     };
     await setDoc(doc(getDB(), 'users', credential.user.uid), {
       ...profile,

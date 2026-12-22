@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-sympra \"node scripts/test-rules.mjs\""
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",

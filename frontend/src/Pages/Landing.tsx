@@ -25,7 +25,7 @@ const roles = [
 const questions = [
   {
     q: 'Who can create an account?',
-    a: 'Staff at clinics, hospitals and laboratories. You choose your role and organization when you register.'
+    a: 'Staff at clinics, hospitals and laboratories. You choose your role and organization when you register, and an administrator approves the account before it can open patient records.'
   },
   {
     q: 'Do patients need an account?',

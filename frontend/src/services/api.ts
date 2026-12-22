@@ -68,6 +68,9 @@ export const api = {
     return { success: true };
   },
 
+  getAccounts: firestore.getAccounts,
+  setAccountStatus: firestore.setAccountStatus,
+
   getAuditLogs: firestore.getAuditLogs
 };
 

@@ -19,6 +19,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'nav.hospitals': 'Hospitals',
     'nav.laboratories': 'Laboratories',
     'nav.reports': 'Reports',
+    'nav.accounts': 'Accounts',
     'nav.auditLog': 'Audit Log',
     'nav.settings': 'Settings',
 
@@ -49,6 +50,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'nav.hospitals': 'Hôpitaux',
     'nav.laboratories': 'Laboratoires',
     'nav.reports': 'Rapports',
+    'nav.accounts': 'Comptes',
     'nav.auditLog': "Journal d'audit",
     'nav.settings': 'Paramètres',
 
@@ -79,6 +81,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'nav.hospitals': 'Ibitaro',
     'nav.laboratories': 'Za Laboratwari',
     'nav.reports': 'Raporo',
+    'nav.accounts': 'Konti',
     'nav.auditLog': "Raporo y'ibikorwa",
     'nav.settings': 'Igenamiterere',
 

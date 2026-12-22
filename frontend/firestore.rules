@@ -10,12 +10,18 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
+    // New accounts start as 'pending' and see nothing until an administrator approves them.
+    // Profiles created before approvals existed have no status and keep their access.
+    function approved() {
+      return signedIn() && myProfile().get('status', 'approved') == 'approved';
+    }
+
     function roleIs(role) {
-      return signedIn() && myProfile().role == role;
+      return approved() && myProfile().role == role;
     }
 
     function roleIn(roles) {
-      return signedIn() && myProfile().role in roles;
+      return approved() && myProfile().role in roles;
     }
 
     function isAdmin() {
@@ -36,12 +42,17 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn()
         && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id', 'name', 'email', 'role', 'organization', 'avatar', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.role in ['patient', 'clinic', 'hospital', 'lab'];
+      // Role, organization and status can only be changed by an administrator.
       allow update: if isAdmin()
         || (signedIn()
           && request.auth.uid == uid
-          && request.resource.data.role == resource.data.role
-          && request.resource.data.organization == resource.data.organization);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'avatar', 'updatedAt'])
+          && (request.resource.data.get('email', '') == resource.data.get('email', '')
+            || request.resource.data.email == request.auth.token.email));
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
@@ -115,7 +126,7 @@ service cloud.firestore {
     }
 
     match /hospitals/{hospitalId} {
-      allow read: if signedIn();
+      allow read: if approved();
       allow create, update, delete: if isAdmin();
     }
 
@@ -126,7 +137,7 @@ service cloud.firestore {
 
     match /auditLogs/{logId} {
       allow read: if isAdmin();
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if approved() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
   }

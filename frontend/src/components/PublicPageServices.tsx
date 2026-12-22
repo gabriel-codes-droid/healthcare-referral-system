@@ -16,6 +16,7 @@ const TITLES: Record<string, string> = {
   '/doctors': 'Doctors | Sympra',
   '/hospitals': 'Hospitals | Sympra',
   '/laboratories': 'Laboratories | Sympra',
+  '/accounts': 'Accounts | Sympra',
   '/audit-logs': 'Audit log | Sympra',
   '/reports': 'Reports | Sympra',
   '/settings': 'Settings | Sympra'

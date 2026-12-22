@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   CalendarDays,
   ClipboardList,
@@ -26,6 +26,7 @@ export default function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [modal, setModal] = useState<'patient' | 'referral' | 'appointment' | 'lab' | null>(null);
+  const [waiting, setWaiting] = useState(0);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -43,6 +44,14 @@ export default function Dashboard() {
   useEffect(() => {
     loadData().catch(console.error);
   }, []);
+
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    api
+      .getAccounts()
+      .then((accounts) => setWaiting(accounts.filter((account) => account.status === 'pending').length))
+      .catch(console.error);
+  }, [user?.role]);
 
   const handleCreatePatient = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -152,6 +161,13 @@ export default function Dashboard() {
           <p>Manage referrals, appointments, and patient care from one dashboard.</p>
         </div>
       </section>
+
+      {waiting > 0 && (
+        <Link to="/accounts" className="approval-notice">
+          {waiting === 1 ? '1 account is' : `${waiting} accounts are`} waiting for approval
+          <span>Review</span>
+        </Link>
+      )}
 
       <section className="stats-grid">
         <StatCard

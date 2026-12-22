@@ -14,6 +14,8 @@ import PatientRecord from './Pages/PatientRecord';
 import Referrals from './Pages/Referrals';
 import Appointments from './Pages/Appointments';
 import Laboratories from './Pages/Laboratories';
+import Accounts from './Pages/Accounts';
+import PendingApproval from './Pages/PendingApproval';
 import AuditLogs from './Pages/AuditLogs';
 import Doctors from './Pages/Doctors';
 import Hospitals from './Pages/Hospitals';
@@ -41,6 +43,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
+
+  if (user.status !== 'approved') return <PendingApproval />;
 
   return <>{children}</>;
 }
@@ -81,6 +85,7 @@ function AppRoutes() {
         <Route path="doctors" element={<RoleRoute roles={['admin', 'clinic', 'hospital']}><Doctors /></RoleRoute>} />
         <Route path="hospitals" element={<RoleRoute roles={['admin', 'clinic', 'hospital']}><Hospitals /></RoleRoute>} />
         <Route path="laboratories" element={<Laboratories />} />
+        <Route path="accounts" element={<RoleRoute roles={['admin']}><Accounts /></RoleRoute>} />
         <Route path="audit-logs" element={<RoleRoute roles={['admin']}><AuditLogs /></RoleRoute>} />
         <Route
           path="reports"

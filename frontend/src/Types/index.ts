@@ -5,6 +5,8 @@ export interface User {
   role: 'patient' | 'clinic' | 'hospital' | 'lab' | 'admin';
   organization: string;
   avatar: string;
+  /** Set by an administrator. Accounts older than the approval step count as approved. */
+  status: 'pending' | 'approved' | 'rejected';
 }
 
 export interface Patient {

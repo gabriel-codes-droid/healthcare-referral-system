@@ -13,7 +13,7 @@ import {
   type DocumentData,
   type QueryConstraint
 } from 'firebase/firestore';
-import { getAppUser } from './auth';
+import { getAppUser, normalizeStatus } from './auth';
 import { getAuthInstance, getDB } from './config';
 import type {
   Appointment,
@@ -44,7 +44,8 @@ const COLLECTIONS = {
   hospitals: 'hospitals',
   doctors: 'doctors',
   messages: 'messages',
-  auditLogs: 'auditLogs'
+  auditLogs: 'auditLogs',
+  users: 'users'
 } as const;
 
 type TimestampLike = { toDate?: () => Date };
@@ -598,6 +599,21 @@ export async function deleteDoctor(id: string): Promise<{ success: true }> {
   assertRole(user, ['admin']);
   await deleteDoc(doc(getDB(), COLLECTIONS.doctors, id));
   return { success: true };
+}
+
+// Accounts
+export async function getAccounts(): Promise<User[]> {
+  assertRole(await requireUser(), ['admin']);
+  const records = await readCollection(COLLECTIONS.users);
+  return records.map((record) => ({ ...record, status: normalizeStatus(record.status) })) as User[];
+}
+
+export async function setAccountStatus(id: string, status: User['status']): Promise<void> {
+  const user = await requireUser();
+  assertRole(user, ['admin']);
+  if (id === user.id) throw new Error('You cannot change your own access.');
+  await updateRecord(COLLECTIONS.users, id, { status });
+  await createAuditLog({ action: `account.${status}`, targetType: 'User', targetId: id });
 }
 
 // Dashboard and audit logs

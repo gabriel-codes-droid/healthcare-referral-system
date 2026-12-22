@@ -2000,6 +2000,29 @@ tbody tr:hover { background: var(--bg-input); }
   .result-card { flex-direction: column; }
 }
 
+/* Account approval */
+.approval-page { min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem; background: var(--bg); }
+.approval-card > svg { color: var(--primary); }
+.approval-card h1 { margin: 0.75rem 0 0.6rem; font-size: 1.5rem; line-height: 1.2; }
+.approval-card dl { display: grid; gap: 0.75rem; margin: 1.5rem 0; }
+.approval-card dt { color: var(--text-muted); font-size: 0.85rem; }
+.approval-card dd { margin: 0; color: var(--text-h); font-weight: 600; overflow-wrap: anywhere; }
+.approval-card button { width: 100%; justify-content: center; min-height: 44px; margin-top: 0.6rem; font-size: 0.92rem; }
+.approval-notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+.approval-notice span { text-decoration: underline; text-underline-offset: 3px; }
+.account-actions { display: flex; gap: 0.5rem; }
+.account-actions button { padding: 0.45rem 0.85rem; font-size: 0.8rem; }
+
 /* App motion: each piece marks something arriving. */
 @media (prefers-reduced-motion: no-preference) {
   .status-bar { animation: fill-across 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }

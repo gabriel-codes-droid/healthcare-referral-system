@@ -43,7 +43,7 @@ Attachments are stored inline in Firestore as base64 data. To stay below Firesto
 
 Enable **Authentication → Sign-in method → Email/Password** and create a Cloud Firestore database. The deployment command publishes the repository’s security rules; do not replace them with open read/write rules.
 
-Public registration permits clinic, hospital, and laboratory accounts. Administrator access is not self-service. Register the first account, then update the matching `users/{uid}.role` field to `admin` through an approved administrative process.
+Public registration permits clinic, hospital, and laboratory accounts. Every new account starts as `pending` and cannot read any records until an administrator approves it on the **Accounts** page; accounts created before this step existed keep their access and can be suspended there. Administrator access is not self-service. Register the first account, then update the matching `users/{uid}.role` field to `admin` through an approved administrative process.
 
 Password changes use Firebase’s native, time-limited reset email. No custom password hashes, JWT secrets, SMTP credentials, verification-code collection, or Storage bucket is required.
 
@@ -61,4 +61,4 @@ The public landing page lives at `/` for signed-out visitors; signed-in users ge
 
 ## Security notes
 
-The client Firebase configuration contains public web-app identifiers only. Service-account keys must never be placed in the frontend or committed to the repository. Firestore rules require authentication, enforce administrator-only directory mutations and audit-log access, and constrain referral conversations to participating organizations.
+The client Firebase configuration contains public web-app identifiers only. Service-account keys must never be placed in the frontend or committed to the repository. Firestore rules require an approved account (check them with `npm run test:rules` in `frontend`), enforce administrator-only directory mutations and audit-log access, and constrain referral conversations to participating organizations.

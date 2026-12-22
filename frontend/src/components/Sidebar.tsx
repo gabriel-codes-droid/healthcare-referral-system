@@ -10,6 +10,7 @@ import {
   Settings,
   ShieldCheck,
   Stethoscope,
+  UserCheck,
   Users
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -26,6 +27,7 @@ const navItems = [
   { key: 'nav.hospitals', icon: Building2, path: '/hospitals', roles: ['admin', 'clinic', 'hospital'] },
   { key: 'nav.laboratories', icon: FlaskConical, path: '/laboratories', roles: ['admin', 'clinic', 'hospital', 'lab'] },
   { key: 'nav.reports', icon: FileBarChart, path: '/reports', roles: ['admin', 'clinic', 'hospital', 'lab'] },
+  { key: 'nav.accounts', icon: UserCheck, path: '/accounts', roles: ['admin'] },
   { key: 'nav.auditLog', icon: ShieldCheck, path: '/audit-logs', roles: ['admin'] },
   { key: 'nav.settings', icon: Settings, path: '/settings', roles: ['admin', 'clinic', 'hospital', 'lab'] }
 ];
