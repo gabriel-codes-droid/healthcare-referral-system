@@ -1,32 +1,29 @@
-/* Reveal the new theme as a sweeping curtain without moving the page. */
-[data-theme-transition]::view-transition-group(root) {
-  animation-duration: 650ms;
-}
+/* Theme switch: light spreads out of the button you pressed, and drains back into it for dark. */
+[data-theme-transition]::view-transition-group(root) { animation-duration: 750ms; }
 [data-theme-transition]::view-transition-old(root),
 [data-theme-transition]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-[data-theme-transition]::view-transition-old(root) { z-index: 1; }
-[data-theme-transition]::view-transition-new(root) {
-  z-index: 2;
-  animation: theme-curtain-right 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 [data-theme-transition='light']::view-transition-new(root) {
-  animation-name: theme-curtain-left;
+  z-index: 2;
+  animation: theme-light 750ms cubic-bezier(0.45, 0, 0.15, 1) both;
 }
-@keyframes theme-curtain-right {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+[data-theme-transition='dark']::view-transition-old(root) {
+  z-index: 2;
+  animation: theme-light 650ms cubic-bezier(0.45, 0, 0.15, 1) reverse both;
 }
-@keyframes theme-curtain-left {
-  from { clip-path: inset(0 0 0 100%); }
-  to { clip-path: inset(0 0 0 0); }
+@keyframes theme-light {
+  from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(var(--theme-reach) at var(--theme-x) var(--theme-y)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-theme-transition]::view-transition-group(root),
-  [data-theme-transition]::view-transition-new(root) { animation: none; }
-}
+
+.theme-icon { display: block; overflow: visible; }
+.theme-icon * { transform-origin: 12px 12px; transition: transform 0.6s var(--spring), opacity 0.25s; }
+.theme-icon-rays { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+[data-theme='dark'] .theme-icon-body { transform: scale(0.5); }
+[data-theme='dark'] .theme-icon-bite { transform: translate(14px, -14px); }
+[data-theme='dark'] .theme-icon-rays { opacity: 1; transform: none; }
 
 /* Colour tokens.
    Shape rule: controls use --radius-sm, containers use --radius, status badges are pills.
@@ -74,6 +71,7 @@
   --radius: 14px;
   --radius-sm: 9px;
   --sidebar-width: 248px;
+  --spring: linear(0, 0.32 11%, 0.78 24%, 1.03 37%, 1.07 45%, 1.03 58%, 0.995 74%, 1);
 }
 
 [data-theme='dark'] {
@@ -333,7 +331,7 @@ a { color: inherit; text-decoration: none; }
   height: 18px;
   background: white;
   border-radius: 50%;
-  transition: transform 0.2s;
+  transition: transform 0.45s var(--spring);
 }
 
 .mode-toggle input:checked::after {
@@ -886,7 +884,7 @@ tbody tr:hover { background: var(--bg-input); }
 }
 
 .btn-primary:hover { background: var(--primary-hover); }
-.btn-primary:active, .btn-secondary:active { transform: translateY(1px); }
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
 .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-secondary {
@@ -1064,13 +1062,16 @@ tbody tr:hover { background: var(--bg-input); }
 .login-page::before {
   content: '';
   position: absolute;
-  inset: 0;
+  left: 0;
+  bottom: 0;
+  width: min(62%, 125dvh);
+  aspect-ratio: 850 / 665;
   z-index: -1;
   pointer-events: none;
-  background-image: url('/clinician.webp');
-  background-size: cover;
-  background-position: left center;
-  background-repeat: no-repeat;
+  background: url('/doctor-light.webp') left bottom / cover no-repeat;
+  /* Fade the picture into the page instead of ending on a hard edge. */
+  mask: linear-gradient(transparent, #000 16%), linear-gradient(to left, transparent, #000 20%);
+  mask-composite: intersect;
 }
 
 .login-illustration-panel {
@@ -1088,7 +1089,7 @@ tbody tr:hover { background: var(--bg-input); }
 }
 
 [data-theme='dark'] .login-page::before {
-  background-image: url('/clinician-dark.webp');
+  background-image: url('/doctor-dark.webp');
 }
 
 .login-form-panel {
@@ -1998,3 +1999,19 @@ tbody tr:hover { background: var(--bg-input); }
   .doctor-card, .hospital-card { flex-direction: column; text-align: center; }
   .result-card { flex-direction: column; }
 }
+
+/* App motion: each piece marks something arriving. */
+@media (prefers-reduced-motion: no-preference) {
+  .status-bar { animation: fill-across 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .modal-overlay { animation: fade-in 0.18s ease-out; }
+  .modal { animation: modal-in 0.45s var(--spring); }
+  .dropdown-panel { animation: panel-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .btn-secondary { transition: background 0.15s, transform 0.1s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon *, .mode-toggle input::after { transition: none; }
+}
+@keyframes fill-across { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes modal-in { from { transform: translateY(24px) scale(0.96); } }
+@keyframes panel-in { from { opacity: 0; transform: translateX(24px); } }

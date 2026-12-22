@@ -55,15 +55,32 @@
   line-height: 1;
   letter-spacing: -0.045em;
 }
+.hero-route { position: relative; display: inline-block; white-space: nowrap; padding-bottom: 0.3em; }
+.hero-route svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 0.32em; overflow: visible; }
+.hero-route path { fill: none; stroke: var(--primary); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .hero-copy > p { max-width: 33rem; margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.55; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.hero-art {
-  width: 100%;
-  height: min(560px, 68dvh);
-  object-fit: cover;
-  object-position: 2% 100%;
+.hero-frame { position: relative; }
+.hero-picture { aspect-ratio: 680 / 665; width: 100%; max-height: 480px; overflow: hidden; border-radius: var(--radius); }
+.hero-art { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 30%; }
+.hero-card {
+  position: absolute;
+  top: 25%;
+  right: -1.25rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
 }
+.hero-card strong { color: var(--text-h); font-size: 0.98rem; }
+.hero-card small { color: var(--text-muted); font-size: 0.85rem; }
+.hero-card-status { display: grid; }
+.hero-card-status > * { grid-area: 1 / 1; justify-self: start; }
+.hero-card-status .pending { opacity: 0; }
 
 /* Product */
 .product { padding-block: 2rem 6rem; }
@@ -80,20 +97,70 @@
 [data-theme='dark'] .only-light,
 [data-theme='light'] .only-dark { display: none; }
 
-/* How it works */
-.flow { background: var(--bg); padding-block: 5.5rem; }
-.flow ol {
-  list-style: none;
-  margin: 3rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr;
-  gap: 2.75rem;
+/* How it works: a referral you can move */
+.flow { --gap: 1.75rem; background: var(--bg); padding-block: 5.5rem; }
+.flow h2 + p { margin-top: 0.8rem; font-size: 1.1rem; }
+.demo { margin-top: 3rem; }
+.demo ol { list-style: none; margin: 0; padding: 0; }
+.demo ol, .demo-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.demo li { position: relative; border-top: 2px solid var(--border); }
+.demo li::before {
+  content: '';
+  position: absolute;
+  inset: -2px calc(var(--gap) * -1) auto 0;
+  height: 2px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.flow li { border-top: 2px solid var(--border); }
-.flow .status { transform: translateY(-50%); background-color: var(--bg); font-size: 0.85rem; padding: 0.3rem 0.8rem; border: 2px solid currentColor; }
-.flow h3 { margin-top: 0.9rem; font-size: 1.3rem; letter-spacing: -0.015em; }
-.flow p { margin-top: 0.55rem; max-width: 36ch; }
+.demo li:last-child::before { right: 0; }
+.demo li.reached::before { transform: none; }
+.demo li .status { position: relative; transform: translateY(-50%); background-color: var(--bg); font-size: 0.85rem; padding: 0.3rem 0.8rem; border: 2px solid currentColor; }
+.demo h3 { margin-top: 0.6rem; font-size: 1.3rem; letter-spacing: -0.015em; }
+.demo h3 button { background: none; border: 0; padding: 0.25rem 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: pointer; }
+.demo h3 button:hover, .demo h3 button[aria-current] { color: var(--primary); }
+.demo li p { margin-top: 0.35rem; max-width: 38ch; }
+
+.demo-board { position: relative; margin-top: 2.25rem; }
+.demo-lane {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  min-height: 290px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.demo-ticket {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc((100% - 2 * var(--gap)) / 3);
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  transform: translateX(calc(var(--step, 0) * (100% + var(--gap)) + var(--drag, 0px)));
+  transition: transform 0.7s var(--spring);
+}
+.demo-ticket[data-step='1'] { --step: 1; }
+.demo-ticket[data-step='2'] { --step: 2; }
+.demo-ticket[data-dragging] { cursor: grabbing; transition: none; }
+.demo-ticket header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.demo-ticket header strong { color: var(--text-h); font-size: 1.1rem; }
+.demo-ticket .status { transition: background 0.3s, color 0.3s; }
+.demo-ticket dl { display: grid; gap: 0.75rem; margin: 1.1rem 0 1.25rem; }
+.demo-ticket dt { color: var(--text-muted); font-size: 0.85rem; }
+.demo-ticket dd { margin: 0; color: var(--text-h); font-weight: 550; }
+.demo-ticket .btn-primary { margin-top: auto; }
 
 /* Roles */
 .roles { display: grid; grid-template-columns: 1fr 1.35fr; gap: 4rem; padding-block: 6.5rem; }
@@ -161,29 +228,63 @@
 .consent div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem; }
 .consent button { justify-content: center; min-height: 40px; }
 
-/* One entrance, tied to reading order. Browsers without scroll timelines just show the content. */
+/* Motion. --intro-offset lets the app pick up the entrance the prerendered page already started. */
 @media (prefers-reduced-motion: no-preference) {
+  .hero h1, .hero-copy > p, .hero-actions { animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--intro-offset, 0ms) both; }
+  .hero-copy > p { animation-delay: calc(90ms + var(--intro-offset, 0ms)); }
+  .hero-actions { animation-delay: calc(180ms + var(--intro-offset, 0ms)); }
+  .hero-picture { animation: hero-open 1s cubic-bezier(0.22, 1, 0.36, 1) var(--intro-offset, 0ms) both; }
+  .hero-route svg { animation: fill-across 0.9s cubic-bezier(0.5, 0, 0.2, 1) calc(550ms + var(--intro-offset, 0ms)) both; }
+  /* The card lands above the open hand, then the hospital answers. */
+  .hero-card { animation: card-land 0.7s var(--spring) calc(800ms + var(--intro-offset, 0ms)) both; }
+  .hero-card .accepted, .hero-card small { animation: value-in 0.45s ease-out calc(2200ms + var(--intro-offset, 0ms)) both; }
+  .hero-card .pending { animation: pending-out 0.2s linear calc(2150ms + var(--intro-offset, 0ms)) both; }
+  .demo-new { animation: value-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Browsers without scroll timelines just show the content. */
   @supports (animation-timeline: view()) {
-    .product-shot, .flow li, .roles dl > div {
+    .product-shot, .roles dl > div {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 45%;
     }
-    @keyframes rise { from { opacity: 0.2; transform: translateY(28px); } }
+    .product-shot { animation-name: lie-flat; animation-range: entry 0% cover 45%; transform-origin: 50% 0; }
   }
+
+  .questions { interpolate-size: allow-keywords; }
+  .questions details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.35s allow-discrete;
+  }
+  .questions details[open]::details-content { height: auto; }
 }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes hero-open { from { clip-path: inset(0 0 0 100% round 14px); } to { clip-path: inset(0 round 14px); } }
+@keyframes card-land { from { opacity: 0; transform: translateY(36px) scale(0.8); } }
+@keyframes pending-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes value-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rise { from { opacity: 0.2; transform: translateY(28px); } }
+@keyframes lie-flat { from { transform: perspective(1400px) rotateX(16deg) scale(0.94); } to { transform: perspective(1400px); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .demo-ticket, .demo li::before { transition: none; }
 }
 
 @media (max-width: 900px) {
   .landing-nav nav { display: none; }
   .landing-nav .icon-button { margin-left: auto; }
   .hero { grid-template-columns: 1fr; gap: 2.25rem; padding-block: 2.25rem 3.5rem; }
-  .hero-art { height: 340px; }
+  .hero-picture { max-height: 440px; }
+  .hero-card { right: 0.75rem; }
   .product { padding-block: 1rem 4rem; }
   .flow { padding-block: 4rem; }
-  .flow ol { grid-template-columns: 1fr; gap: 2.5rem; }
+  .demo { display: grid; gap: 3rem; margin-top: 2rem; }
+  .demo ol { grid-template-columns: 1fr; gap: 2.5rem; }
+  .demo li::before { right: 0; }
+  .demo-board { order: -1; display: block; margin-top: 0; }
+  .demo-lane { display: none; }
+  .demo-ticket { position: static; width: auto; min-height: 290px; transform: none; cursor: auto; user-select: auto; }
   .roles { grid-template-columns: 1fr; gap: 2.25rem; padding-block: 4.5rem; }
   .roles h2 { position: static; }
   .questions { padding-block: 0 4rem; }
@@ -191,6 +292,8 @@
 @media (max-width: 600px) {
   .landing-wrap { padding-inline: 1.15rem; }
   .hero-copy > p { font-size: 1.08rem; }
+  .hero-card { top: 20%; padding: 0.65rem 0.8rem; gap: 0.35rem; }
+  .hero-card strong { font-size: 0.85rem; }
   .closing { flex-direction: column; align-items: flex-start; }
   .closing .btn-primary { width: 100%; }
 }

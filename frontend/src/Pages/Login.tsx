@@ -1,8 +1,9 @@
-import { Activity, ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Moon, Sun } from 'lucide-react';
+import { Activity, ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import ThemeIcon from '../components/ThemeIcon';
 import { track } from '../services/analytics';
 import { resetPassword } from '../firebase/auth';
 
@@ -73,7 +74,7 @@ export default function Login() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              <ThemeIcon />
             </button>
           </div>
 

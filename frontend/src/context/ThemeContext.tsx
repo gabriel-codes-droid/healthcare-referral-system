@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 type Theme = 'dark' | 'light';
 
 type ThemeContextType = {
   theme: Theme;
-  toggleTheme: () => void;
+  toggleTheme: (event: SyntheticEvent<HTMLElement>) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | null>(null);
@@ -23,7 +23,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = (event: SyntheticEvent<HTMLElement>) => {
     if (switching.current) return;
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('sympra_theme', nextTheme);
@@ -35,6 +35,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       applyTheme();
       return;
     }
+    // The light grows out of the control that was used, and drains back into it.
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const root = document.documentElement.style;
+    root.setProperty('--theme-x', `${x}px`);
+    root.setProperty('--theme-y', `${y}px`);
+    root.setProperty('--theme-reach', `${reach}px`);
     switching.current = true;
     document.documentElement.setAttribute('data-theme-transition', nextTheme);
     const transition = document.startViewTransition(applyTheme);

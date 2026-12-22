@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sympra-v2';
+const CACHE_VERSION = 'sympra-v3';
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 
@@ -60,18 +60,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (hashed JS/CSS/images): cache-first, since a given hashed
-  // filename never changes content once built.
-  if (url.origin === self.location.origin) {
+  if (url.origin !== self.location.origin) return;
+
+  // Icons and pictures keep their filename when they change, so ask the network first.
+  if (!url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
+      fetch(request)
+        .then((response) => {
           const copy = response.clone();
           caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
           return response;
-        });
-      })
+        })
+        .catch(() => caches.match(request))
     );
+    return;
   }
+
+  // Hashed JS/CSS: cache-first, since a given hashed filename never changes
+  // content once built.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((response) => {
+        const copy = response.clone();
+        caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+        return response;
+      });
+    })
+  );
 });

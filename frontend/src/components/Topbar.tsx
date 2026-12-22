@@ -1,8 +1,9 @@
-import { Bell, CalendarDays, ChevronDown, LogOut, Search, Sun, Moon, X, Menu } from 'lucide-react';
+import { Bell, CalendarDays, ChevronDown, LogOut, Search, X, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import Avatar from './Avatar';
+import ThemeIcon from './ThemeIcon';
 
 type Props = {
   onMenuToggle?: () => void;
@@ -10,7 +11,7 @@ type Props = {
 
 export default function Topbar({ onMenuToggle }: Props) {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
   const [showNotifications, setShowNotifications] = useState(false);
   
   const today = new Date().toLocaleDateString('en-US', {
@@ -56,7 +57,7 @@ export default function Topbar({ onMenuToggle }: Props) {
           onClick={toggleTheme}
           aria-label="Toggle theme"
         >
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          <ThemeIcon />
         </button>
         <button
           type="button"

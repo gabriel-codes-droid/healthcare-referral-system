@@ -28,6 +28,7 @@ The app uses the measurement ID in `frontend/src/firebase/config.ts` (override w
 |---|---|
 | `page_view` | A public page is viewed |
 | `cta_click` | A landing page button is pressed (`cta`, `placement`) |
+| `demo_step` | The sample referral on the landing page is moved (`status`) |
 | `register_submit` | The registration form is submitted, successful or not |
 | `login_submit` | The sign-in form is submitted, successful or not |
 

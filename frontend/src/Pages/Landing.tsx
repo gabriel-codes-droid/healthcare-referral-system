@@ -1,24 +1,8 @@
-import { Activity, Building2, FlaskConical, Moon, Stethoscope, Sun } from 'lucide-react';
+import { Activity, Building2, FlaskConical, Stethoscope } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ReferralDemo from '../components/ReferralDemo';
+import ThemeIcon from '../components/ThemeIcon';
 import { useTheme } from '../context/ThemeContext';
-
-const steps = [
-  {
-    title: 'The clinic sends it',
-    status: 'pending',
-    text: 'Record the visit, choose the receiving hospital and set the priority: normal, urgent or emergency.'
-  },
-  {
-    title: 'The hospital answers',
-    status: 'accepted',
-    text: 'Accept and book the appointment in one step, or decline and record the reason.'
-  },
-  {
-    title: 'The patient is treated',
-    status: 'completed',
-    text: 'Save treatment notes on the referral as you mark it complete. Both teams see the new status.'
-  }
-];
 
 const roles = [
   {
@@ -104,7 +88,7 @@ export default function Landing({ track }: { track: Track }) {
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <ThemeIcon />
           </button>
           <SignIn placement="nav" track={track} />
         </div>
@@ -113,7 +97,15 @@ export default function Landing({ track }: { track: Track }) {
       <main id="top">
         <section className="landing-wrap hero">
           <div className="hero-copy">
-            <h1>Every referral, from sent to seen.</h1>
+            <h1>
+              Every referral, from{' '}
+              <span className="hero-route">
+                sent to seen.
+                <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 14H118l9-9 13 17 11-14 6 6H298" />
+                </svg>
+              </span>
+            </h1>
             <p>
               Sympra connects clinics, hospitals and laboratories, so each patient referral has a status, an
               appointment and an answer.
@@ -123,17 +115,29 @@ export default function Landing({ track }: { track: Track }) {
               <SignIn placement="hero" track={track} />
             </div>
           </div>
-          {(['light', 'dark'] as const).map((mode) => (
-            <img
-              key={mode}
-              className={`hero-art only-${mode}`}
-              src={mode === 'light' ? '/clinician.webp' : '/clinician-dark.webp'}
-              width="1448"
-              height="1086"
-              alt="Illustration of a smiling clinician holding a patient clipboard"
-              fetchPriority="high"
-            />
-          ))}
+          <div className="hero-frame">
+            <div className="hero-picture">
+              {(['light', 'dark'] as const).map((mode) => (
+                <img
+                  key={mode}
+                  className={`hero-art only-${mode}`}
+                  src={`/doctor-${mode}.webp`}
+                  width="850"
+                  height="665"
+                  alt="Illustration of a smiling clinician holding a patient clipboard"
+                  fetchPriority="high"
+                />
+              ))}
+            </div>
+            <div className="hero-card" aria-hidden="true">
+              <strong>Cardiology referral</strong>
+              <span className="hero-card-status">
+                <span className="status pending">Pending</span>
+                <span className="status accepted">Accepted</span>
+              </span>
+              <small>Thursday, 10:00 AM</small>
+            </div>
+          </div>
         </section>
 
         <section className="landing-wrap product">
@@ -155,15 +159,8 @@ export default function Landing({ track }: { track: Track }) {
         <section className="flow" id="how-it-works">
           <div className="landing-wrap">
             <h2>Three moments, one shared record</h2>
-            <ol>
-              {steps.map((step) => (
-                <li key={step.title}>
-                  <span className={`status ${step.status}`}>{step.status}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            <p>Try it: move this sample referral from the clinic to treated.</p>
+            <ReferralDemo track={track} />
           </div>
         </section>
 
