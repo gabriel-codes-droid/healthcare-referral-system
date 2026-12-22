@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
@@ -45,6 +46,7 @@ const COLLECTIONS = {
   doctors: 'doctors',
   messages: 'messages',
   auditLogs: 'auditLogs',
+  doctorSlots: 'doctorSlots',
   users: 'users'
 } as const;
 
@@ -103,6 +105,33 @@ async function createRecord(name: string, data: DocumentData): Promise<Firestore
   return { id: reference.id, ...data, createdAt: now, updatedAt: now };
 }
 
+function careOrgsOf(...names: unknown[]): string[] {
+  return [...new Set(names.map((name) => String(name || '')).filter(Boolean))];
+}
+
+/** Saves a record and gives the organizations it involves access to the patient, both or neither. */
+async function createSharedRecord(name: string, patientId: string, orgs: string[], data: DocumentData, slot?: DocumentData): Promise<FirestoreRecord> {
+  const now = new Date().toISOString();
+  const reference = doc(collection(getDB(), name));
+  const batch = writeBatch(getDB());
+  batch.set(reference, { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  if (orgs.length) {
+    batch.update(doc(getDB(), COLLECTIONS.patients, patientId), { careOrgs: arrayUnion(...orgs), updatedAt: serverTimestamp() });
+  }
+  if (slot) batch.set(doc(getDB(), COLLECTIONS.doctorSlots, slotId(slot)), slot);
+  await batch.commit();
+  return { id: reference.id, ...data, createdAt: now, updatedAt: now };
+}
+
+function slotId(slot: DocumentData): string {
+  return `${slot.doctorId}_${slot.date}_${slot.time}`;
+}
+
+/** Everyone but an administrator sees only the records shared with their organization. */
+function sharedWith(user: User, field: string): QueryConstraint[] {
+  return user.role === 'admin' ? [] : [where(field, 'array-contains', user.organization)];
+}
+
 async function updateRecord(name: string, id: string, data: DocumentData): Promise<FirestoreRecord> {
   await updateDoc(doc(getDB(), name, id), { ...data, updatedAt: serverTimestamp() });
   return { id, ...data, updatedAt: new Date().toISOString() };
@@ -122,7 +151,7 @@ async function deleteByPatient(patientId: string, collectionName: string): Promi
 export async function getPatients(): Promise<Patient[]> {
   const user = await requireUser();
   assertRole(user, ['admin', 'clinic', 'hospital', 'lab']);
-  const records = await readCollection(COLLECTIONS.patients);
+  const records = await readCollection(COLLECTIONS.patients, sharedWith(user, 'careOrgs'));
   return sortByDate(records, 'registeredAt').map((record) => ({
     ...record,
     allergies: Array.isArray(record.allergies) ? record.allergies : [],
@@ -155,7 +184,8 @@ export async function createPatient(data: Partial<Patient>): Promise<Patient> {
     allergies: data.allergies || [],
     registeredAt: new Date().toISOString(),
     createdBy: user.id,
-    createdByOrg: user.organization
+    createdByOrg: user.organization,
+    careOrgs: careOrgsOf(user.organization)
   });
   await createAuditLog({ action: 'patient.create', targetType: 'Patient', targetId: record.id });
   return record as Patient;
@@ -175,6 +205,8 @@ export async function deletePatient(id: string): Promise<{ success: true }> {
   const user = await requireUser();
   assertRole(user, ['admin']);
   await deleteByPatient(id, COLLECTIONS.attachments);
+  const booked = (await readCollection(COLLECTIONS.appointments, [where('patientId', '==', id)])).filter((item) => item.doctorId);
+  await Promise.all(booked.map((item) => deleteDoc(doc(getDB(), COLLECTIONS.doctorSlots, slotId(item)))));
   await Promise.all([
     deleteByPatient(id, COLLECTIONS.visits),
     deleteByPatient(id, COLLECTIONS.prescriptions),
@@ -321,7 +353,7 @@ export async function createReferral(data: Record<string, unknown>): Promise<Ref
   const toOrganization = String(data.toOrganization || '').trim();
   const reason = String(data.reason || '').trim();
   if (!toOrganization || !reason) throw new Error('Destination organization and reason are required.');
-  const record = await createRecord(COLLECTIONS.referrals, {
+  const record = await createSharedRecord(COLLECTIONS.referrals, patientId, careOrgsOf(toOrganization), {
     patientId,
     patientName: patient.name,
     patientAvatar: patient.avatar || '',
@@ -354,6 +386,7 @@ export async function acceptReferral(id: string, data: Record<string, unknown>):
     doctorId: data.doctorId || null,
     doctorName: data.assignedDoctor || user.name,
     hospitalName: referral.toOrganization,
+    fromOrganization: referral.fromOrganization,
     type: referral.reason,
     date: data.appointmentDate || new Date().toISOString().slice(0, 10),
     time: data.appointmentTime || '10:00',
@@ -431,15 +464,14 @@ function daySlots(): { time: string; available: boolean }[] {
 export async function getAppointments(): Promise<Appointment[]> {
   const user = await requireUser();
   assertRole(user, ['admin', 'clinic', 'hospital']);
-  const constraints: QueryConstraint[] = user.role === 'hospital' ? [where('hospitalName', '==', user.organization)] : [];
-  const records = await readCollection(COLLECTIONS.appointments, constraints);
+  const records = await readCollection(COLLECTIONS.appointments, sharedWith(user, 'orgs'));
   return sortByDate(records, 'createdAt') as Appointment[];
 }
 
 export async function getAvailability(doctorId: string, date: string): Promise<{ date: string; doctorId: string; slots: { time: string; available: boolean }[] }> {
   await requireUser();
-  const appointments = await readCollection(COLLECTIONS.appointments, [where('doctorId', '==', doctorId), where('date', '==', date)]);
-  const bookedTimes = new Set(appointments.filter((item) => item.status !== 'cancelled').map((item) => String(item.time)));
+  const booked = await readCollection(COLLECTIONS.doctorSlots, [where('doctorId', '==', doctorId), where('date', '==', date)]);
+  const bookedTimes = new Set(booked.map((item) => String(item.time)));
   return { date, doctorId, slots: daySlots().map((slot) => ({ ...slot, available: !bookedTimes.has(slot.time) })) };
 }
 
@@ -454,21 +486,25 @@ export async function createAppointment(data: Record<string, unknown>): Promise<
     const doctor = await readRecord(COLLECTIONS.doctors, doctorId);
     if (!doctor) throw new Error('Doctor not found.');
     doctorName = String(doctor.name);
-    const conflicts = await readCollection(COLLECTIONS.appointments, [where('doctorId', '==', doctorId), where('date', '==', data.date), where('time', '==', data.time)]);
-    if (conflicts.some((item) => item.status !== 'cancelled')) throw new Error('This doctor is already booked for that time slot.');
+    const taken = await readRecord(COLLECTIONS.doctorSlots, slotId({ doctorId, date: data.date || '', time: data.time || '' }));
+    if (taken) throw new Error('This doctor is already booked for that time slot.');
   }
-  const record = await createRecord(COLLECTIONS.appointments, {
+  const hospitalName = String(data.hospitalName || user.organization);
+  const date = String(data.date || '');
+  const time = String(data.time || '');
+  const record = await createSharedRecord(COLLECTIONS.appointments, patient.id, careOrgsOf(hospitalName), {
     referralId: data.referralId || null,
     patientId: patient.id,
     patientName: patient.name,
     doctorId,
     doctorName,
-    hospitalName: data.hospitalName || user.organization,
+    hospitalName,
+    orgs: careOrgsOf(hospitalName, user.organization, data.fromOrganization),
     type: data.type || 'consultation',
-    date: String(data.date || ''),
-    time: String(data.time || ''),
+    date,
+    time,
     status: data.status || 'scheduled'
-  });
+  }, doctorId ? { doctorId, date, time } : undefined);
   return record as Appointment;
 }
 
@@ -480,7 +516,7 @@ export async function getLabTests(): Promise<LabTest[]> {
   if (user.role === 'lab') constraints.push(where('labName', '==', user.organization));
   if (user.role === 'clinic' || user.role === 'hospital') constraints.push(where('requestedByOrg', '==', user.organization));
   const tests = await readCollection(COLLECTIONS.labTests, constraints);
-  const results = await readCollection(COLLECTIONS.labResults);
+  const results = await readCollection(COLLECTIONS.labResults, sharedWith(user, 'orgs'));
   return sortByDate(tests, 'requestedAt').map((test) => ({
     ...test,
     results: results.filter((result) => result.labTestId === test.id)
@@ -492,12 +528,13 @@ export async function createLabTest(data: Record<string, unknown>): Promise<LabT
   assertRole(user, ['admin', 'clinic', 'hospital']);
   const patient = await getPatient(String(data.patientId || ''));
   if (!patient) throw new Error('Patient not found.');
-  const record = await createRecord(COLLECTIONS.labTests, {
+  const labName = String(data.labName || '').trim();
+  const record = await createSharedRecord(COLLECTIONS.labTests, patient.id, careOrgsOf(labName), {
     patientId: patient.id,
     patientName: patient.name,
     referralId: data.referralId || null,
     testType: String(data.testType || '').trim(),
-    labName: String(data.labName || '').trim(),
+    labName,
     requestedBy: user.name,
     requestedByOrg: user.organization,
     status: 'pending',
@@ -516,6 +553,7 @@ export async function createLabResult(data: Record<string, unknown>): Promise<La
   if (user.role === 'lab' && test.labName && test.labName !== user.organization) throw new Error('This lab test is assigned to another laboratory.');
   const record = await createRecord(COLLECTIONS.labResults, {
     labTestId,
+    orgs: [test.labName, test.requestedByOrg],
     patientId: test.patientId,
     patientName: test.patientName,
     testType: test.testType,

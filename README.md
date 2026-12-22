@@ -57,8 +57,8 @@ The public landing page lives at `/` for signed-out visitors; signed-in users ge
 2. The receiving hospital reviews the referral and can accept it while scheduling an appointment, reject it, or mark treatment completed.
 3. Authorized participants can exchange referral messages.
 4. Clinics and hospitals can request laboratory tests, and laboratory users can upload results.
-5. Authorized healthcare users can view patient records, prescriptions, visits, and small inline attachments.
+5. Only the organizations involved with a patient can view the record, prescriptions, visits, and small inline attachments: the one that registered the patient, plus any the patient is referred, booked, or sent for a test to. Administrators see every patient.
 
 ## Security notes
 
-The client Firebase configuration contains public web-app identifiers only. Service-account keys must never be placed in the frontend or committed to the repository. Firestore rules require an approved account (check them with `npm run test:rules` in `frontend`), enforce administrator-only directory mutations and audit-log access, and constrain referral conversations to participating organizations.
+The client Firebase configuration contains public web-app identifiers only. Service-account keys must never be placed in the frontend or committed to the repository. Firestore rules require an approved account (check them with `npm run test:rules` in `frontend`), limit each patient to the organizations in `patients/{id}.careOrgs`, enforce administrator-only directory mutations and audit-log access, and constrain referral conversations to participating organizations.

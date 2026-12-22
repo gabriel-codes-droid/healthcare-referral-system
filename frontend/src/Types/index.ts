@@ -20,6 +20,8 @@ export interface Patient {
   avatar: string;
   allergies: string[];
   registeredAt: string;
+  /** Organizations that can open this patient's record. */
+  careOrgs?: string[];
 }
 
 export interface Prescription {

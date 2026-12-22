@@ -47,6 +47,10 @@ New registrations are stored with `status: pending` and the rules deny them ever
 
 After deployment, open the Hosting URL and verify registration, login, password-reset email, patient creation, referral creation, small attachment upload/download, and logout. The browser console should not show Firebase initialization or permission errors.
 
+## Who can see a patient
+
+`patients/{id}.careOrgs` lists the organization names that can open a patient. Registering a patient adds the first one; creating a referral, appointment or lab request adds the other. Appointments and lab results carry a similar `orgs` list, and `doctorSlots` holds booked times without patient details. Names are matched exactly against `users/{uid}.organization`, so check the spelling before approving an account. To remove an organization from a patient, an administrator edits `careOrgs` in the Firebase console.
+
 ## Operational rules
 
 Do not deploy `backend/` to Render, do not configure MongoDB Atlas for the application, and do not add `VITE_API_URL`; the frontend no longer calls an Express API. Do not replace the published rules with `allow read, write: if true` rules. Healthcare records and inline attachments must remain behind authenticated Firestore access.

@@ -38,6 +38,31 @@ service cloud.firestore {
       return roleIn(['admin', 'clinic', 'hospital', 'lab']);
     }
 
+    function myOrg() {
+      return myProfile().organization;
+    }
+
+    // 'Independent' is what accounts without an organization are saved as, so it is not one.
+    function hasOrg() {
+      return !(myOrg() in ['', 'Independent']);
+    }
+
+    function sharedWithMe(orgs) {
+      return hasOrg() && myOrg() in orgs;
+    }
+
+    // A patient is visible only to the organizations listed in patients/{id}.careOrgs:
+    // the one that registered them, plus any they are referred, booked or sent for a test to.
+    function onCareTeam(patientId) {
+      return isAdmin()
+        || (patientDataUser()
+          && sharedWithMe(get(/databases/$(database)/documents/patients/$(patientId)).data.get('careOrgs', [])));
+    }
+
+    function keeps(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn()
@@ -57,38 +82,51 @@ service cloud.firestore {
     }
 
     match /patients/{patientId} {
-      allow read: if patientDataUser();
-      allow create: if roleIn(['admin', 'clinic', 'hospital']);
-      allow update: if roleIn(['admin', 'clinic', 'hospital']);
+      allow read: if isAdmin() || (patientDataUser() && sharedWithMe(resource.data.get('careOrgs', [])));
+      allow create: if isAdmin()
+        || (roleIn(['clinic', 'hospital'])
+          && hasOrg()
+          && request.resource.data.careOrgs == [myOrg()]
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdByOrg == myOrg());
+      // The care team can bring in another organization but cannot remove one.
+      allow update: if isAdmin()
+        || (roleIn(['clinic', 'hospital'])
+          && sharedWithMe(resource.data.get('careOrgs', []))
+          && request.resource.data.careOrgs.hasAll(resource.data.careOrgs)
+          && keeps(['createdBy', 'createdByOrg']));
       allow delete: if isAdmin();
     }
 
     match /visits/{visitId} {
-      allow read: if patientDataUser();
-      allow create, update: if roleIn(['admin', 'clinic', 'hospital']);
+      allow read: if onCareTeam(resource.data.patientId);
+      allow create: if roleIn(['admin', 'clinic', 'hospital']) && onCareTeam(request.resource.data.patientId);
+      allow update: if roleIn(['admin', 'clinic', 'hospital']) && onCareTeam(resource.data.patientId) && keeps(['patientId']);
       allow delete: if isAdmin();
     }
 
     match /prescriptions/{prescriptionId} {
-      allow read: if patientDataUser();
-      allow create, update: if roleIn(['admin', 'clinic', 'hospital']);
+      allow read: if onCareTeam(resource.data.patientId);
+      allow create: if roleIn(['admin', 'clinic', 'hospital']) && onCareTeam(request.resource.data.patientId);
+      allow update: if roleIn(['admin', 'clinic', 'hospital']) && onCareTeam(resource.data.patientId) && keeps(['patientId']);
       allow delete: if isAdmin();
     }
 
     match /attachments/{attachmentId} {
-      allow read: if patientDataUser();
-      allow create: if roleIn(['admin', 'clinic', 'hospital', 'lab'])
+      allow read: if onCareTeam(resource.data.patientId);
+      allow create: if onCareTeam(request.resource.data.patientId)
         && request.resource.data.uploadedById == request.auth.uid;
-      allow update: if roleIn(['admin', 'clinic', 'hospital', 'lab']);
-      allow delete: if roleIn(['admin', 'clinic', 'hospital', 'lab']);
+      allow update: if onCareTeam(resource.data.patientId) && keeps(['patientId', 'uploadedById']);
+      allow delete: if onCareTeam(resource.data.patientId);
     }
 
     match /referrals/{referralId} {
       allow read: if signedIn() && referralParty(resource.data);
       allow create: if roleIn(['admin', 'clinic', 'hospital'])
-        && request.resource.data.fromOrganization == myProfile().organization;
+        && request.resource.data.fromOrganization == myProfile().organization
+        && onCareTeam(request.resource.data.patientId);
       allow update: if signedIn() && referralParty(resource.data)
-        && (isAdmin() || request.resource.data.fromOrganization == resource.data.fromOrganization);
+        && (isAdmin() || keeps(['fromOrganization', 'toOrganization', 'patientId']));
       allow delete: if isAdmin();
     }
 
@@ -104,9 +142,27 @@ service cloud.firestore {
     }
 
     match /appointments/{appointmentId} {
-      allow read: if roleIn(['admin', 'clinic', 'hospital'])
-        && (isAdmin() || !roleIs('hospital') || resource.data.hospitalName == myProfile().organization);
-      allow create, update: if roleIn(['admin', 'clinic', 'hospital']);
+      allow read: if isAdmin()
+        || (roleIn(['clinic', 'hospital']) && sharedWithMe(resource.data.get('orgs', [])));
+      allow create: if isAdmin()
+        || (roleIn(['clinic', 'hospital'])
+          && sharedWithMe(request.resource.data.orgs)
+          && onCareTeam(request.resource.data.patientId));
+      allow update: if isAdmin()
+        || (roleIn(['clinic', 'hospital'])
+          && sharedWithMe(resource.data.get('orgs', []))
+          && keeps(['orgs', 'patientId']));
+      allow delete: if isAdmin();
+    }
+
+    // Booked times only, with no patient details, so everyone can see when a doctor is free.
+    // The id is doctor_date_time and updates are refused, so a time cannot be booked twice.
+    match /doctorSlots/{slotId} {
+      allow read: if roleIn(['admin', 'clinic', 'hospital']);
+      allow create: if roleIn(['admin', 'clinic', 'hospital'])
+        && request.resource.data.keys().hasOnly(['doctorId', 'date', 'time'])
+        && slotId == request.resource.data.doctorId + '_' + request.resource.data.date + '_' + request.resource.data.time;
+      allow update: if false;
       allow delete: if isAdmin();
     }
 
@@ -115,13 +171,30 @@ service cloud.firestore {
         && (isAdmin()
           || (roleIs('lab') && resource.data.labName == myProfile().organization)
           || ((roleIs('clinic') || roleIs('hospital')) && resource.data.requestedByOrg == myProfile().organization));
-      allow create, update: if roleIn(['admin', 'clinic', 'hospital', 'lab']);
+      allow create: if isAdmin()
+        || (roleIn(['clinic', 'hospital'])
+          && request.resource.data.requestedByOrg == myOrg()
+          && onCareTeam(request.resource.data.patientId));
+      allow update: if isAdmin()
+        || (((roleIs('lab') && resource.data.labName == myOrg())
+            || (roleIn(['clinic', 'hospital']) && resource.data.requestedByOrg == myOrg()))
+          && keeps(['labName', 'requestedByOrg', 'patientId']));
       allow delete: if isAdmin();
     }
 
     match /labResults/{resultId} {
-      allow read: if roleIn(['admin', 'clinic', 'hospital', 'lab']);
-      allow create, update: if roleIn(['admin', 'lab']);
+      function labTest() {
+        return get(/databases/$(database)/documents/labTests/$(request.resource.data.labTestId)).data;
+      }
+      allow read: if isAdmin() || (patientDataUser() && sharedWithMe(resource.data.get('orgs', [])));
+      // A result goes only to the laboratory and the organization named on the test.
+      allow create: if isAdmin()
+        || (roleIs('lab')
+          && labTest().labName == myOrg()
+          && request.resource.data.patientId == labTest().patientId
+          && request.resource.data.orgs == [labTest().labName, labTest().requestedByOrg]);
+      allow update: if isAdmin()
+        || (roleIs('lab') && sharedWithMe(resource.data.get('orgs', [])) && keeps(['orgs', 'patientId', 'labTestId']));
       allow delete: if isAdmin();
     }
 

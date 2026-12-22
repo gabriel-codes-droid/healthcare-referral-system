@@ -36,7 +36,12 @@ function fallbackProfile(firebaseUser: FirebaseUser): AppUser {
   };
 }
 
+// Creating the account signs the user in before signup() has saved their profile. Waiting here stops
+// the fallback profile from being saved first, which would make the real one be refused.
+let signupInProgress: Promise<unknown> | null = null;
+
 export async function getAppUser(firebaseUser: FirebaseUser): Promise<AppUser> {
+  await signupInProgress?.catch(() => undefined);
   const profileSnapshot = await getDoc(doc(getDB(), 'users', firebaseUser.uid));
   if (!profileSnapshot.exists()) {
     const profile = fallbackProfile(firebaseUser);
@@ -65,7 +70,17 @@ export async function login(email: string, password: string): Promise<{ user: Ap
   return { user: await getAppUser(credential.user) };
 }
 
-export async function signup(
+export function signup(...details: Parameters<typeof createAccount>): Promise<{ user: AppUser }> {
+  const attempt = createAccount(...details);
+  signupInProgress = attempt;
+  const done = () => {
+    if (signupInProgress === attempt) signupInProgress = null;
+  };
+  attempt.then(done, done);
+  return attempt;
+}
+
+async function createAccount(
   name: string,
   email: string,
   password: string,

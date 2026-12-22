@@ -28,14 +28,16 @@ export default function PatientRecord() {
   const [uploadModal, setUploadModal] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   const canEdit = ['admin', 'clinic', 'hospital'].includes(user?.role || '');
   const canUpload = ['admin', 'clinic', 'hospital', 'lab'].includes(user?.role || '');
 
   const load = async () => {
     if (!id) return;
-    const [p, v, rx, att] = await Promise.all([
-      api.getPatients().then((list) => list.find((x) => x.id === id) || null),
+    const p = await api.getPatient(id);
+    if (!p) throw new Error('Patient not found.');
+    const [v, rx, att] = await Promise.all([
       api.getVisits(id),
       api.getPrescriptions(id),
       api.getAttachments(id)
@@ -47,7 +49,12 @@ export default function PatientRecord() {
   };
 
   useEffect(() => {
-    load().catch(console.error);
+    setPatient(null);
+    setUnavailable(false);
+    load().catch((err) => {
+      console.error(err);
+      setUnavailable(true);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -57,7 +64,7 @@ export default function PatientRecord() {
     setAllergyInput('');
     try {
       const updated = await api.updateAllergies(patient.id, next);
-      setPatient(updated);
+      setPatient({ ...patient, ...updated });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update allergies');
     }
@@ -70,7 +77,7 @@ export default function PatientRecord() {
         patient.id,
         patient.allergies.filter((a) => a !== allergy)
       );
-      setPatient(updated);
+      setPatient({ ...patient, ...updated });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update allergies');
     }
@@ -191,6 +198,9 @@ export default function PatientRecord() {
         <Link to="/patients" className="back-link-header">
           <ArrowLeft size={16} /> Back to Patients
         </Link>
+        {unavailable && (
+          <p>This record could not be opened. It may not exist, or it has not been shared with your organization.</p>
+        )}
       </div>
     );
   }
