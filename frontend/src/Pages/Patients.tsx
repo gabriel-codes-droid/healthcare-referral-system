@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Stethoscope, ArrowLeft, FileText } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Avatar from '../components/Avatar';
 import Modal from '../components/Modal';
 import { api } from '../services/api';
@@ -12,6 +12,11 @@ export default function Patients() {
   const [visitModal, setVisitModal] = useState<Patient | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const search = String(useLocation().state?.search ?? '').trim().toLowerCase();
+  const shown = patients.filter((patient) =>
+    [patient.name, patient.email, patient.phone].some((field) => String(field ?? '').toLowerCase().includes(search))
+  );
 
   const load = () => api.getPatients().then(setPatients).catch(console.error);
 
@@ -92,7 +97,12 @@ export default function Patients() {
               </tr>
             </thead>
             <tbody>
-              {patients.map((patient) => (
+              {search && shown.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="empty-cell">No patients match your search</td>
+                </tr>
+              )}
+              {shown.map((patient) => (
                 <tr key={patient.id}>
                   <td>
                     <div className="patient-cell">

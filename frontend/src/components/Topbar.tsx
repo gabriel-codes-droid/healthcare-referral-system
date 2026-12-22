@@ -1,8 +1,9 @@
-import { Bell, CalendarDays, ChevronDown, LogOut, Search, X, Menu } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarDays, LogOut, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import Avatar from './Avatar';
+import Notifications from './Notifications';
+import PatientSearch from './PatientSearch';
 import ThemeIcon from './ThemeIcon';
 
 type Props = {
@@ -12,22 +13,12 @@ type Props = {
 export default function Topbar({ onMenuToggle }: Props) {
   const { user, logout } = useAuth();
   const { toggleTheme } = useTheme();
-  const [showNotifications, setShowNotifications] = useState(false);
-  
+
   const today = new Date().toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric'
   });
-
-  const notifications = [
-    { id: 1, message: 'New referral received for John Cooper', time: '5 min ago', unread: true },
-    { id: 2, message: 'Appointment confirmed with Dr. Wilson', time: '1 hour ago', unread: true },
-    { id: 3, message: 'Lab results uploaded for Jane Smith', time: '2 hours ago', unread: false }
-  ];
-
-  // Safely filters unread items to protect against unexpected array mutations
-  const unreadNotificationsCount = notifications.filter(n => n.unread).length;
 
   return (
     <header className="topbar">
@@ -39,18 +30,13 @@ export default function Topbar({ onMenuToggle }: Props) {
       >
         <Menu size={20} />
       </button>
-      <label className="search-box">
-        <Search size={18} />
-        <input placeholder="Search patients, appointments..." />
-        <kbd>Ctrl K</kbd>
-      </label>
+      <PatientSearch />
 
       <div className="topbar-actions">
-        <button type="button" className="date-button">
+        <div className="date-button">
           <CalendarDays size={17} />
           {today}
-          <ChevronDown size={16} />
-        </button>
+        </div>
         <button
           type="button"
           className="icon-button"
@@ -59,26 +45,7 @@ export default function Topbar({ onMenuToggle }: Props) {
         >
           <ThemeIcon />
         </button>
-        <button
-          type="button"
-          className="icon-button"
-          onClick={() => setShowNotifications(!showNotifications)}
-          aria-label="Notifications"
-        >
-          <Bell size={18} />
-          {unreadNotificationsCount > 0 && <span>{unreadNotificationsCount}</span>}
-        </button>
-        {/* Messages button - commented out as it's not necessary
-        <button
-          type="button"
-          className="icon-button"
-          onClick={() => setShowMessages(!showMessages)}
-          aria-label="Messages"
-        >
-          <MessageSquare size={18} />
-          {unreadMessagesCount > 0 && <span>{unreadMessagesCount}</span>}
-        </button>
-        */}
+        <Notifications />
         <div className="profile">
           <Avatar name={user?.name || 'Guest User'} src={user?.avatar} />
           <div>
@@ -91,28 +58,6 @@ export default function Topbar({ onMenuToggle }: Props) {
         </div>
       </div>
 
-      {showNotifications && (
-        <div className="dropdown-panel notifications-panel">
-          <div className="dropdown-header">
-            <h3>Notifications</h3>
-            <button onClick={() => setShowNotifications(false)} aria-label="Close">
-              <X size={16} />
-            </button>
-          </div>
-          <div className="dropdown-content">
-            {notifications.length === 0 ? (
-              <p className="empty-text">No notifications</p>
-            ) : (
-              notifications.map((notif) => (
-                <div key={notif.id} className={`notification-item ${notif.unread ? 'unread' : ''}`}>
-                  <p>{notif.message}</p>
-                  <small>{notif.time}</small>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
     </header>
   );
 }
