@@ -1,5 +1,5 @@
 import { Activity, Building2, FlaskConical, Stethoscope } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import AuthLink from '../components/AuthLink';
 import ReferralDemo from '../components/ReferralDemo';
 import ThemeIcon from '../components/ThemeIcon';
 import { useTheme } from '../context/ThemeContext';
@@ -45,21 +45,21 @@ type Track = (event: string, params: Record<string, string>) => void;
 
 function CreateAccount({ placement, track }: { placement: string; track: Track }) {
   return (
-    <Link
+    <AuthLink
       to="/register"
       className="btn-primary"
       onClick={() => track('cta_click', { cta: 'create_account', placement })}
     >
       Create account
-    </Link>
+    </AuthLink>
   );
 }
 
 function SignIn({ placement, track }: { placement: string; track: Track }) {
   return (
-    <Link to="/login" className="btn-secondary" onClick={() => track('cta_click', { cta: 'sign_in', placement })}>
+    <AuthLink to="/login" className="btn-secondary" onClick={() => track('cta_click', { cta: 'sign_in', placement })}>
       Sign in
-    </Link>
+    </AuthLink>
   );
 }
 

@@ -2038,3 +2038,75 @@ button.notification-item { display: block; width: 100%; background: none; border
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes modal-in { from { transform: translateY(24px) scale(0.96); } }
 @keyframes panel-in { from { opacity: 0; transform: translateX(24px); } }
+
+/* Opening the forms: the pressed button grows into the card, or one card reshapes into the other. */
+[data-auth-transition] .login-card { view-transition-name: auth-card; }
+[data-auth-entered] .login-card,
+[data-auth-entered] .login-illustration-panel { animation: none; }
+[data-auth-transition]::view-transition-group(auth-card) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-auth-transition]::view-transition-image-pair(auth-card) {
+  overflow: clip;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+[data-auth-transition='open']::view-transition-image-pair(auth-card) { animation: door-color 420ms ease-out; }
+[data-auth-transition]::view-transition-old(auth-card),
+[data-auth-transition]::view-transition-new(auth-card) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+  mix-blend-mode: normal;
+}
+[data-auth-transition]::view-transition-old(auth-card) { animation: door-out 160ms ease-out both; }
+[data-auth-transition]::view-transition-new(auth-card) { animation: fade-in 320ms 160ms ease-out both; }
+[data-auth-transition='open']::view-transition-old(root) { animation: page-back 420ms ease-in both; }
+[data-auth-transition='open']::view-transition-new(root) { animation: fade-in 420ms ease-out both; }
+@keyframes door-color { from { background: var(--primary); } }
+@keyframes door-out { to { opacity: 0; } }
+@keyframes page-back { to { opacity: 0; transform: scale(0.95); } }
+
+/* Submitting: the button closes into a ring, floods the screen, and a heartbeat becomes a tick. */
+.login-submit { width: 100%; margin-inline: auto; }
+.login-submit.is-busy { width: 46px; padding-inline: 0; border-radius: 50%; opacity: 1; }
+.auth-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: var(--primary);
+  color: var(--on-primary);
+  animation: flood 620ms cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+.auth-entrance svg { width: min(320px, 74vw); margin-bottom: 0.75rem; overflow: visible; }
+.auth-entrance path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  animation: draw-pulse 800ms 380ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.auth-entrance strong { color: inherit; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.15; overflow-wrap: anywhere; animation: line-up 500ms 720ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.auth-entrance span { animation: line-up 500ms 820ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.auth-entrance.is-lifting { animation: lift 650ms cubic-bezier(0.76, 0, 0.24, 1) both; }
+@keyframes flood {
+  from { clip-path: circle(23px at var(--from-x) var(--from-y)); }
+  to { clip-path: circle(150vmax at var(--from-x) var(--from-y)); }
+}
+@keyframes draw-pulse { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes line-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes lift { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .login-submit { transition: width 0.35s cubic-bezier(0.65, 0, 0.25, 1), border-radius 0.35s, background 0.15s, transform 0.1s; }
+}

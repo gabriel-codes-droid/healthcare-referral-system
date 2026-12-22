@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/Layout';
+import { useAuthEntrance } from './components/AuthEntrance';
 import PublicPageServices from './components/PublicPageServices';
 import { track } from './services/analytics';
 import Landing from './Pages/Landing';
@@ -59,16 +60,20 @@ function RoleRoute({ roles, children }: { roles: string[]; children: React.React
 
 function AppRoutes() {
   const { user } = useAuth();
+  const { holding, entrance } = useAuthEntrance(user);
+  const leaveForm = user && !holding;
 
   return (
+    <>
+    {entrance}
     <Routes>
       <Route
         path="/login"
-        element={user ? <Navigate to="/" replace /> : <Login />}
+        element={leaveForm ? <Navigate to="/" replace /> : <Login />}
       />
       <Route
         path="/register"
-        element={user ? <Navigate to="/" replace /> : <Register />}
+        element={leaveForm ? <Navigate to="/" replace /> : <Register />}
       />
       <Route
         element={
@@ -98,6 +103,7 @@ function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }
 

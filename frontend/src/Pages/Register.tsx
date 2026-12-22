@@ -1,14 +1,14 @@
 import { Activity, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import AuthLink from '../components/AuthLink';
+import { clearSubmit, markSubmit } from '../components/AuthEntrance';
 import { track } from '../services/analytics';
 
 export default function Register() {
   const { signup } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,30 +18,30 @@ export default function Register() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    markSubmit(e.currentTarget, 'signup');
     track('register_submit');
     setError('');
     setLoading(true);
     try {
       await signup(name, email, password, role, organization);
-      navigate('/');
     } catch (err) {
+      clearSubmit();
       setError(err instanceof Error ? err.message : 'Registration failed');
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page" data-auth-page="/register">
       <div className="login-illustration-panel" aria-hidden="true" />
 
       <div className="login-form-panel">
         <div className="login-card">
-          <Link to="/login" className="back-link">
+          <AuthLink to="/login" className="back-link">
             <ArrowLeft size={16} /> Sign in instead
-          </Link>
+          </AuthLink>
 
           <div className="login-brand">
             <span className="brand-mark">
@@ -118,8 +118,8 @@ export default function Register() {
               />
             </label>
             {error && <p className="form-error">{error}</p>}
-            <button type="submit" className="btn-primary login-submit" disabled={loading}>
-              {loading ? <Loader2 className="spin" size={18} /> : 'Create Account'}
+            <button type="submit" className={`btn-primary login-submit ${loading ? 'is-busy' : ''}`} disabled={loading}>
+              {loading ? <Loader2 className="spin" size={18} aria-label="Creating account" /> : 'Create Account'}
             </button>
           </form>
 

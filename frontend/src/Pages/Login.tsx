@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import AuthLink from '../components/AuthLink';
+import { clearSubmit, markSubmit } from '../components/AuthEntrance';
 import ThemeIcon from '../components/ThemeIcon';
 import { track } from '../services/analytics';
 import { resetPassword } from '../firebase/auth';
@@ -22,16 +24,17 @@ export default function Login() {
   const [resetError, setResetError] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    markSubmit(e.currentTarget, 'signin');
     track('login_submit');
     setError('');
     setLoading(true);
     try {
       await login(email, password);
     } catch (err) {
+      clearSubmit();
       setError(err instanceof Error ? err.message : 'Login failed');
-    } finally {
       setLoading(false);
     }
   };
@@ -51,7 +54,7 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page" data-auth-page="/login">
       <div className="login-illustration-panel" aria-hidden="true" />
 
       <div className="login-form-panel">
@@ -120,14 +123,14 @@ export default function Login() {
                   </button>
                 </div>
                 {error && <p className="form-error">{error}</p>}
-                <button type="submit" className="btn-primary login-submit" disabled={loading}>
-                  {loading ? <Loader2 className="spin" size={18} /> : 'Sign In'}
+                <button type="submit" className={`btn-primary login-submit ${loading ? 'is-busy' : ''}`} disabled={loading}>
+                  {loading ? <Loader2 className="spin" size={18} aria-label="Signing in" /> : 'Sign In'}
                 </button>
               </form>
 
               <div className="auth-switch login-reveal login-reveal-footer">
                 <p>Don't have an account?</p>
-                <Link to="/register">Create account</Link>
+                <AuthLink to="/register">Create account</AuthLink>
               </div>
             </>
           ) : (
