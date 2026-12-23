@@ -14,7 +14,7 @@ import {
   type DocumentData,
   type QueryConstraint
 } from 'firebase/firestore';
-import { getAppUser, normalizeStatus } from './auth';
+import { canApproveAccounts, getAppUser, normalizeStatus } from './auth';
 import { getAuthInstance, getDB } from './config';
 import type {
   Appointment,
@@ -641,17 +641,30 @@ export async function deleteDoctor(id: string): Promise<{ success: true }> {
 
 // Accounts
 export async function getAccounts(): Promise<User[]> {
-  assertRole(await requireUser(), ['admin']);
-  const records = await readCollection(COLLECTIONS.users);
+  const user = await requireUser();
+  if (!canApproveAccounts(user)) throw new Error('You cannot manage accounts.');
+  const records = await readCollection(
+    COLLECTIONS.users,
+    user.role === 'admin'
+      ? []
+      : [where('organization', '==', user.organization), where('role', 'in', ['clinic', 'hospital', 'lab'])]
+  );
   return records.map((record) => ({ ...record, status: normalizeStatus(record.status) })) as User[];
 }
 
 export async function setAccountStatus(id: string, status: User['status']): Promise<void> {
   const user = await requireUser();
-  assertRole(user, ['admin']);
+  if (!canApproveAccounts(user)) throw new Error('You cannot manage accounts.');
   if (id === user.id) throw new Error('You cannot change your own access.');
   await updateRecord(COLLECTIONS.users, id, { status });
   await createAuditLog({ action: `account.${status}`, targetType: 'User', targetId: id });
+}
+
+/** Making someone a manager also approves them. */
+export async function setAccountManager(id: string, orgAdmin: boolean): Promise<void> {
+  assertRole(await requireUser(), ['admin']);
+  await updateRecord(COLLECTIONS.users, id, orgAdmin ? { orgAdmin, status: 'approved' } : { orgAdmin });
+  await createAuditLog({ action: orgAdmin ? 'account.manager' : 'account.manager.remove', targetType: 'User', targetId: id });
 }
 
 // Dashboard and audit logs

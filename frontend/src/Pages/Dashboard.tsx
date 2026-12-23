@@ -14,12 +14,14 @@ import QuickActions from '../components/QuickActions';
 import TopDoctors from '../components/TopDoctors';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
+import { canApproveAccounts } from '../firebase/auth';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 import type { DashboardStats, Hospital, Patient } from '../Types';
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const canApprove = canApproveAccounts(user);
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -46,12 +48,12 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (user?.role !== 'admin') return;
+    if (!canApprove) return;
     api
       .getAccounts()
       .then((accounts) => setWaiting(accounts.filter((account) => account.status === 'pending').length))
       .catch(console.error);
-  }, [user?.role]);
+  }, [canApprove]);
 
   const handleCreatePatient = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -47,6 +47,15 @@ service cloud.firestore {
       return !(myOrg() in ['', 'Independent']);
     }
 
+    // Set by an administrator. Lets one trusted person per organization approve its other accounts.
+    function managesOrg() {
+      return patientDataUser() && hasOrg() && myProfile().get('orgAdmin', false) == true;
+    }
+
+    function myStaff(account) {
+      return account.organization == myOrg() && account.role in ['clinic', 'hospital', 'lab'];
+    }
+
     function sharedWithMe(orgs) {
       return hasOrg() && myOrg() in orgs;
     }
@@ -64,15 +73,22 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || (managesOrg() && myStaff(resource.data)));
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['id', 'name', 'email', 'role', 'organization', 'avatar', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.status == 'pending'
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role in ['patient', 'clinic', 'hospital', 'lab'];
-      // Role, organization and status can only be changed by an administrator.
+      // Role, organization and orgAdmin can only be changed by an administrator. Status can also be
+      // changed by the organization's manager, but not their own or another manager's.
       allow update: if isAdmin()
+        || (managesOrg()
+          && request.auth.uid != uid
+          && myStaff(resource.data)
+          && resource.data.get('orgAdmin', false) != true
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']))
         || (signedIn()
           && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'avatar', 'updatedAt'])

@@ -2020,7 +2020,7 @@ button.notification-item { display: block; width: 100%; background: none; border
   font-weight: 600;
 }
 .approval-notice span { text-decoration: underline; text-underline-offset: 3px; }
-.account-actions { display: flex; gap: 0.5rem; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .account-actions button { padding: 0.45rem 0.85rem; font-size: 0.8rem; }
 
 /* App motion: each piece marks something arriving. */
@@ -2109,4 +2109,11 @@ button.notification-item { display: block; width: 100%; background: none; border
 @keyframes lift { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
 @media (prefers-reduced-motion: no-preference) {
   .login-submit { transition: width 0.35s cubic-bezier(0.65, 0, 0.25, 1), border-radius 0.35s, background 0.15s, transform 0.1s; }
+}
+
+.manager-tag {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
 }

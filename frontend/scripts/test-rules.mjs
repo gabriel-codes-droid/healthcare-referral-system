@@ -9,7 +9,7 @@ const encode = (data) => ({
   fields: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, encodeValue(value)]))
 });
 const encodeValue = (value) =>
-  Array.isArray(value) ? { arrayValue: { values: value.map(encodeValue) } } : { stringValue: value };
+  Array.isArray(value) ? { arrayValue: { values: value.map(encodeValue) } } : typeof value === 'boolean' ? { booleanValue: value } : { stringValue: value };
 
 /** Runs a filtered list query as the app does. Returns the ids, or the error status. */
 async function list(uid, collectionId, ...filters) {
@@ -65,6 +65,13 @@ await seed('users/lab', profile('lab', { role: 'lab', organization: 'Biolab', st
 await seed('users/outlab', profile('outlab', { role: 'lab', organization: 'Otherlab', status: 'approved' }));
 await seed('users/noorg', profile('noorg', { organization: '', status: 'approved' }));
 await seed('users/solo', profile('solo', { organization: 'Independent', status: 'approved' }));
+await seed('users/boss', profile('boss', { status: 'approved', orgAdmin: true }));
+await seed('users/boss2', profile('boss2', { status: 'approved', orgAdmin: true }));
+await seed('users/oldboss', profile('oldboss', { status: 'rejected', orgAdmin: true }));
+await seed('users/soloboss', profile('soloboss', { organization: 'Independent', status: 'approved', orgAdmin: true }));
+await seed('users/solonew', profile('solonew', { organization: 'Independent', status: 'pending' }));
+await seed('users/joiner', profile('joiner', { status: 'pending' }));
+await seed('users/farjoiner', profile('farjoiner', { organization: 'Elsewhere', status: 'pending' }));
 await seed('patients/solo', { name: 'Solo', careOrgs: ['Independent'] });
 await seed('patients/p1', { name: 'Sample', createdBy: 'approved', createdByOrg: 'Kacyiru', careOrgs: ['Kacyiru', 'Lakeview', 'Biolab'] });
 await seed('patients/other', { name: 'Other', createdBy: 'outsider', createdByOrg: 'Elsewhere', careOrgs: ['Elsewhere'] });
@@ -198,6 +205,36 @@ await expect(true, 'approved changes own name', 'approved', 'PATCH', 'users/appr
 await expect(true, 'legacy changes own name', 'legacy', 'PATCH', 'users/legacy', { name: 'New name' }, ['name']);
 await expect(false, 'approved cannot list users', 'approved', 'GET', 'users');
 await expect(false, 'approved cannot approve others', 'approved', 'PATCH', 'users/pending', { status: 'approved' }, ['status']);
+
+const staffOf = (org) => [['organization', 'EQUAL', org], ['role', 'IN', ['clinic', 'hospital', 'lab']]];
+await expectList('approved,boss,boss2,joiner,leaver,legacy,new1,oldboss,pending,rejected', 'manager lists own staff, not the admin', 'boss', 'users', ...staffOf('Kacyiru'));
+await expectList(403, 'manager cannot list another organization', 'boss', 'users', ...staffOf('Elsewhere'));
+await expectList(403, 'manager cannot list everyone', 'boss', 'users');
+await expectList(403, 'ordinary staff cannot list colleagues', 'approved', 'users', ...staffOf('Kacyiru'));
+await expectList(403, 'suspended manager cannot list staff', 'oldboss', 'users', ...staffOf('Kacyiru'));
+await expectList(403, 'Independent is not an organization to manage', 'soloboss', 'users', ...staffOf('Independent'));
+const setTo = (status) => [{ status }, ['status']];
+await expect(false, 'suspended manager cannot approve', 'oldboss', 'PATCH', 'users/joiner', ...setTo('approved'));
+await expect(false, 'Independent manager cannot approve', 'soloboss', 'PATCH', 'users/solonew', ...setTo('approved'));
+await expect(false, 'manager cannot approve another organization', 'boss', 'PATCH', 'users/farjoiner', ...setTo('approved'));
+await expect(false, 'manager cannot suspend an admin', 'boss', 'PATCH', 'users/admin', ...setTo('rejected'));
+await expect(false, 'manager cannot suspend another manager', 'boss', 'PATCH', 'users/boss2', ...setTo('rejected'));
+await expect(false, 'manager cannot change own status', 'boss', 'PATCH', 'users/boss', ...setTo('rejected'));
+await expect(false, 'manager cannot set an unknown status', 'boss', 'PATCH', 'users/joiner', ...setTo('admin'));
+await expect(false, 'manager cannot clear a status', 'boss', 'PATCH', 'users/joiner', {}, ['status']);
+await expect(false, 'manager cannot make admins', 'boss', 'PATCH', 'users/joiner', { status: 'approved', role: 'admin' }, ['status', 'role']);
+await expect(false, 'manager cannot make managers', 'boss', 'PATCH', 'users/joiner', { status: 'approved', orgAdmin: true }, ['status', 'orgAdmin']);
+await expect(false, 'manager cannot move staff to another organization', 'boss', 'PATCH', 'users/joiner', { status: 'approved', organization: 'Elsewhere' }, ['status', 'organization']);
+await expect(false, 'manager cannot make themselves admin', 'boss', 'PATCH', 'users/boss', { role: 'admin' }, ['role']);
+await expect(false, 'manager cannot delete staff', 'boss', 'DELETE', 'users/joiner');
+await expect(false, 'staff cannot make themselves manager', 'approved', 'PATCH', 'users/approved', { orgAdmin: true }, ['orgAdmin']);
+await expect(false, 'cannot register as manager', 'new2', 'PATCH', 'users/new2', profile('new2', { status: 'pending', orgAdmin: true }));
+await expect(false, 'joiner reads nothing before approval', 'joiner', 'GET', 'patients/p1');
+await expect(true, 'manager approves own staff', 'boss', 'PATCH', 'users/joiner', ...setTo('approved'));
+await expect(true, 'joiner reads patients after approval', 'joiner', 'GET', 'patients/p1');
+await expect(true, 'manager suspends own staff', 'boss', 'PATCH', 'users/joiner', ...setTo('rejected'));
+await expect(false, 'suspended joiner loses access', 'joiner', 'GET', 'patients/p1');
+await expect(true, 'admin makes a manager', 'admin', 'PATCH', 'users/outhospital', { orgAdmin: true }, ['orgAdmin']);
 
 await call('leaver', 'DELETE', 'users/leaver');
 await expect(false, 'deleting a profile does not reset approval', 'leaver', 'PATCH', 'users/leaver', profile('leaver', { status: 'approved' }));

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { canApproveAccounts } from '../firebase/auth';
 import { useLanguage } from '../context/LanguageContext';
 import { LANGUAGES, type Lang } from '../i18n/translations';
 
@@ -27,7 +28,7 @@ const navItems = [
   { key: 'nav.hospitals', icon: Building2, path: '/hospitals', roles: ['admin', 'clinic', 'hospital'] },
   { key: 'nav.laboratories', icon: FlaskConical, path: '/laboratories', roles: ['admin', 'clinic', 'hospital', 'lab'] },
   { key: 'nav.reports', icon: FileBarChart, path: '/reports', roles: ['admin', 'clinic', 'hospital', 'lab'] },
-  { key: 'nav.accounts', icon: UserCheck, path: '/accounts', roles: ['admin'] },
+  { key: 'nav.accounts', icon: UserCheck, path: '/accounts', roles: ['admin', 'clinic', 'hospital', 'lab'] },
   { key: 'nav.auditLog', icon: ShieldCheck, path: '/audit-logs', roles: ['admin'] },
   { key: 'nav.settings', icon: Settings, path: '/settings', roles: ['admin', 'clinic', 'hospital', 'lab'] }
 ];
@@ -41,7 +42,9 @@ export default function Sidebar({ isOpen = false, onClose }: Props) {
   const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-  const visibleItems = navItems.filter((item) => !user || item.roles.includes(user.role));
+  const visibleItems = navItems.filter(
+    (item) => !user || (item.roles.includes(user.role) && (item.path !== '/accounts' || canApproveAccounts(user)))
+  );
 
   return (
     <>

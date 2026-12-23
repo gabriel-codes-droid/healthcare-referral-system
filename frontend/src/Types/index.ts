@@ -7,6 +7,8 @@ export interface User {
   avatar: string;
   /** Set by an administrator. Accounts older than the approval step count as approved. */
   status: 'pending' | 'approved' | 'rejected';
+  /** Set by an administrator: this person approves the other accounts of their organization. */
+  orgAdmin?: boolean;
 }
 
 export interface Patient {

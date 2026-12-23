@@ -70,6 +70,7 @@ export const api = {
 
   getAccounts: firestore.getAccounts,
   setAccountStatus: firestore.setAccountStatus,
+  setAccountManager: firestore.setAccountManager,
 
   getAuditLogs: firestore.getAuditLogs
 };

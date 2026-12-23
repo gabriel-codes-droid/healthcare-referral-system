@@ -41,7 +41,7 @@ Public registration deliberately does not offer the administrator role. Register
 
 ## Account approval
 
-New registrations are stored with `status: pending` and the rules deny them everything except their own profile. An administrator approves, declines or suspends accounts on the **Accounts** page. Pushing to `main` deploys only the website: after changing `firestore.rules`, run `npm run test:rules` and then `firebase deploy --only firestore:rules`.
+New registrations are stored with `status: pending` and the rules deny them everything except their own profile. An administrator approves, declines or suspends accounts on the **Accounts** page. With **Make manager** they set `users/{uid}.orgAdmin`, which lets that person do the same for accounts with exactly the same organization name, but not for administrators or other managers. Pushing to `main` deploys only the website: after changing `firestore.rules`, run `npm run test:rules` and then `firebase deploy --only firestore:rules`.
 
 ## Verification checklist
 

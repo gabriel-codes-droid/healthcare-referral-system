@@ -35,8 +35,8 @@ export default function PendingApproval() {
         <h1>{declined ? 'This account does not have access' : 'Your account is waiting for approval'}</h1>
         <p>
           {declined
-            ? 'An administrator declined or suspended this account. If you think this is a mistake, contact your Sympra administrator.'
-            : 'An administrator checks every new account before it can open patient records. You can close this page and sign in again later.'}
+            ? 'This account was declined or suspended. If you think this is a mistake, contact the person who manages Sympra at your organization.'
+            : 'The person who manages Sympra at your organization checks every new account before it can open patient records. You can close this page and sign in again later.'}
         </p>
         <dl>
           <div>

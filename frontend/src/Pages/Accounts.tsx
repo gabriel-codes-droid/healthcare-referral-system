@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { canManageOrg } from '../firebase/auth';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import type { User } from '../Types';
@@ -33,6 +34,30 @@ export default function Accounts() {
     }
   };
 
+  const setManager = async (account: User, orgAdmin: boolean) => {
+    const question = orgAdmin
+      ? `Let ${account.name} (${account.email}) approve and suspend everyone who signs up as ${account.organization}?`
+      : `Stop ${account.name} from managing accounts for ${account.organization}? They keep their own access.`;
+    if (!window.confirm(question)) return;
+    setSaving(account.id);
+    setError('');
+    try {
+      await api.setAccountManager(account.id, orgAdmin);
+      setAccounts(
+        (list) =>
+          list &&
+          list.map((item) =>
+            item.id === account.id ? { ...item, orgAdmin, status: orgAdmin ? 'approved' : item.status } : item
+          )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update the account');
+    } finally {
+      setSaving('');
+    }
+  };
+
+  const isAdmin = user?.role === 'admin';
   const sorted = [...(accounts ?? [])].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.name.localeCompare(b.name));
 
   return (
@@ -40,7 +65,11 @@ export default function Accounts() {
       <div className="page-header">
         <div>
           <h1>Accounts</h1>
-          <p>Approve only people you know work at the organization shown. Approved accounts can open patient records.</p>
+          <p>
+            {isAdmin
+              ? 'Make one person you trust the manager of each organization. They approve everyone else who works there.'
+              : `Approve only people you know work at ${user?.organization}. Approved accounts can open its patient records.`}
+          </p>
         </div>
       </div>
 
@@ -72,7 +101,10 @@ export default function Accounts() {
                     <td>{account.name}</td>
                     <td>{account.email}</td>
                     <td className="capitalize">{account.role}</td>
-                    <td>{account.organization}</td>
+                    <td>
+                      {account.organization}
+                      {account.orgAdmin && <span className="manager-tag">Manager</span>}
+                    </td>
                     <td>
                       <span className={`status ${account.status === 'approved' ? 'accepted' : account.status}`}>
                         {LABELS[account.status]}
@@ -81,6 +113,8 @@ export default function Accounts() {
                     <td>
                       {account.id === user?.id ? (
                         'You'
+                      ) : !isAdmin && account.orgAdmin ? (
+                        'Managed by an administrator'
                       ) : (
                         <div className="account-actions">
                           {account.status !== 'approved' && (
@@ -91,6 +125,16 @@ export default function Accounts() {
                               onClick={() => setStatus(account, 'approved')}
                             >
                               Approve
+                            </button>
+                          )}
+                          {isAdmin && canManageOrg(account) && (
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              disabled={saving === account.id}
+                              onClick={() => setManager(account, !account.orgAdmin)}
+                            >
+                              {account.orgAdmin ? 'Remove as manager' : 'Make manager'}
                             </button>
                           )}
                           {account.status !== 'rejected' && (

@@ -24,6 +24,15 @@ export function normalizeStatus(status: unknown): AppUser['status'] {
   return status === 'approved' || status === 'rejected' ? status : 'pending';
 }
 
+/** Accounts with no organization are saved as 'Independent', so that is not one to manage. */
+export function canManageOrg(user: AppUser): boolean {
+  return ['clinic', 'hospital', 'lab'].includes(user.role) && !['', 'Independent'].includes(user.organization);
+}
+
+export function canApproveAccounts(user: AppUser | null): boolean {
+  return !!user && (user.role === 'admin' || (user.orgAdmin === true && canManageOrg(user)));
+}
+
 function fallbackProfile(firebaseUser: FirebaseUser): AppUser {
   return {
     id: firebaseUser.uid,
@@ -61,7 +70,8 @@ export async function getAppUser(firebaseUser: FirebaseUser): Promise<AppUser> {
     role: normalizeRole(data.role),
     organization: String(data.organization || 'Independent'),
     avatar: String(data.avatar || firebaseUser.photoURL || ''),
-    status: normalizeStatus(data.status)
+    status: normalizeStatus(data.status),
+    orgAdmin: data.orgAdmin === true
   };
 }
 

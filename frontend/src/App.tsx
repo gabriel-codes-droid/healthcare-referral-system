@@ -5,6 +5,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/Layout';
 import { useAuthEntrance } from './components/AuthEntrance';
 import PublicPageServices from './components/PublicPageServices';
+import { canApproveAccounts } from './firebase/auth';
 import { track } from './services/analytics';
 import Landing from './Pages/Landing';
 import Login from './Pages/Login';
@@ -58,6 +59,11 @@ function RoleRoute({ roles, children }: { roles: string[]; children: React.React
   return <>{children}</>;
 }
 
+function ApproverRoute({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  return canApproveAccounts(user) ? <>{children}</> : <Navigate to="/" replace />;
+}
+
 function AppRoutes() {
   const { user } = useAuth();
   const { holding, entrance } = useAuthEntrance(user);
@@ -90,7 +96,7 @@ function AppRoutes() {
         <Route path="doctors" element={<RoleRoute roles={['admin', 'clinic', 'hospital']}><Doctors /></RoleRoute>} />
         <Route path="hospitals" element={<RoleRoute roles={['admin', 'clinic', 'hospital']}><Hospitals /></RoleRoute>} />
         <Route path="laboratories" element={<Laboratories />} />
-        <Route path="accounts" element={<RoleRoute roles={['admin']}><Accounts /></RoleRoute>} />
+        <Route path="accounts" element={<ApproverRoute><Accounts /></ApproverRoute>} />
         <Route path="audit-logs" element={<RoleRoute roles={['admin']}><AuditLogs /></RoleRoute>} />
         <Route
           path="reports"
